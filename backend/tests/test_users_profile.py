@@ -13,7 +13,7 @@ async def register_user(client: AsyncClient, **overrides):
         "full_name": "Profile User",
         "phone": "0770000001",
         "email": "profile@example.com",
-        "password": "securepass123",
+        "password": "SecureHarvest123!",
         "role": "farmer",
         "district": "Anuradhapura",
     }
@@ -157,6 +157,79 @@ async def test_update_profile_rejects_invalid_district():
 
     assert response.status_code == 422
     assert "Select a valid district" in response.text
+
+
+@pytest.mark.asyncio
+async def test_update_password_requires_current_password():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        registered = await register_user(client)
+
+        response = await client.put(
+            "/api/v1/users/me/password",
+            headers={"Authorization": f"Bearer {registered['access_token']}"},
+            json={
+                "current_password": "WrongPassword123!",
+                "new_password": "FreshHarvest456!",
+            },
+        )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Current password is incorrect"
+
+
+@pytest.mark.asyncio
+async def test_update_password_rejects_weak_new_password():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        registered = await register_user(client)
+
+        response = await client.put(
+            "/api/v1/users/me/password",
+            headers={"Authorization": f"Bearer {registered['access_token']}"},
+            json={
+                "current_password": "SecureHarvest123!",
+                "new_password": "weakpass",
+            },
+        )
+
+    assert response.status_code == 422
+    assert "Password must be at least 12 characters" in response.text
+
+
+@pytest.mark.asyncio
+async def test_update_password_allows_login_with_new_password():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        registered = await register_user(client)
+
+        response = await client.put(
+            "/api/v1/users/me/password",
+            headers={"Authorization": f"Bearer {registered['access_token']}"},
+            json={
+                "current_password": "SecureHarvest123!",
+                "new_password": "FreshHarvest456!",
+            },
+        )
+        old_login = await client.post(
+            "/api/v1/auth/login",
+            json={
+                "login_id": registered["email"],
+                "password": "SecureHarvest123!",
+            },
+        )
+        new_login = await client.post(
+            "/api/v1/auth/login",
+            json={
+                "login_id": registered["email"],
+                "password": "FreshHarvest456!",
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.json()["message"] == "Password updated successfully"
+    assert old_login.status_code == 401
+    assert new_login.status_code == 200
 
 
 @pytest.mark.asyncio

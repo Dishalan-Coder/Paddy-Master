@@ -30,6 +30,8 @@ export default {
     api
       .put('/users/me', buildProfileUpdatePayload(data))
       .then((response) => response.data),
+  changePassword: (data) =>
+    api.put('/users/me/password', data).then((response) => response.data),
   uploadPhoto: (file) => {
     const formData = new FormData();
     formData.append('image', file);

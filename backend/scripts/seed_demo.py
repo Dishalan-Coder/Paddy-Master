@@ -14,7 +14,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from app.core.config import settings
 from app.core.security import hash_password
 
-DEMO_PASSWORD = "Demo123!"
+DEMO_PASSWORD = "HarvestDemo123!"
 
 
 async def upsert_user(

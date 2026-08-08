@@ -93,45 +93,51 @@ export default function AppRoutes() {
         >
           <Route
             path="/dashboard"
-            element={farmerGate(<DashboardPage />, 'trial')}
+            element={farmerGate(<DashboardPage />, 'subscription')}
           />
-          <Route path="/farms" element={farmerOnly(<FarmsPage />, 'trial')} />
+          <Route
+            path="/farms"
+            element={farmerOnly(<FarmsPage />, 'subscription')}
+          />
           <Route
             path="/farms/new"
-            element={farmerOnly(<AddFarmPage />, 'trial')}
+            element={farmerOnly(<AddFarmPage />, 'subscription')}
           />
           <Route
             path="/crops/new"
-            element={farmerOnly(<AddCropPage />, 'trial')}
+            element={farmerOnly(<AddCropPage />, 'subscription')}
           />
-          <Route path="/crops" element={farmerOnly(<CropsPage />, 'trial')} />
+          <Route
+            path="/crops"
+            element={farmerOnly(<CropsPage />, 'subscription')}
+          />
           <Route
             path="/expenses"
-            element={farmerOnly(<ExpensesPage />, 'trial')}
+            element={farmerOnly(<ExpensesPage />, 'subscription')}
           />
           <Route
             path="/recommendations"
-            element={farmerOnly(<RecommendationsPage />, 'premium')}
+            element={farmerOnly(<RecommendationsPage />, 'subscription')}
           />
           <Route
             path="/prices-weather"
-            element={farmerGate(<WeatherPricesPage />, 'trial')}
+            element={farmerGate(<WeatherPricesPage />, 'subscription')}
           />
           <Route
             path="/marketplace"
-            element={farmerGate(<MarketplacePage />, 'premium')}
+            element={farmerGate(<MarketplacePage />, 'subscription')}
           />
           <Route
             path="/products/new"
-            element={farmerOnly(<AddProductPage />, 'premium')}
+            element={farmerOnly(<AddProductPage />, 'subscription')}
           />
           <Route
             path="/products/:id"
-            element={farmerGate(<ProductDetailsPage />, 'premium')}
+            element={farmerGate(<ProductDetailsPage />, 'subscription')}
           />
           <Route
             path="/orders"
-            element={farmerGate(<OrdersPage />, 'premium')}
+            element={farmerGate(<OrdersPage />, 'subscription')}
           />
           <Route path="/billing" element={<BillingPage />} />
         </Route>

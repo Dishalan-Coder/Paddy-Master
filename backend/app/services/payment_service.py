@@ -18,6 +18,7 @@ from app.models.payment import (
 from app.services.notification_service import create_notification
 from app.services.subscription_access import (
     ACTIVE_SUBSCRIPTION_STATUSES,
+    BUYER_MONTHLY_PRICE_LKR,
     FARMER_MONTHLY_PRICE_LKR,
     access_summary,
 )
@@ -93,7 +94,7 @@ def _plan_settings(plan: SubscriptionPlan) -> dict:
         SubscriptionPlan.BUYER_PRO: {
             "role": "buyer",
             "price_id": settings.STRIPE_BUYER_PRICE_ID.strip(),
-            "name": "Buyer Pro",
+            "name": f"Buyer Pro LKR {BUYER_MONTHLY_PRICE_LKR}",
         },
     }
     return plans[plan]

@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 
 from app.core.security import hash_password
 from app.db.mongodb import close_db, connect_db, get_database_or_raise
+from app.utils.validators import get_password_validation_error
 
 
 async def create_admin(args):
@@ -43,11 +44,16 @@ def main():
     parser.add_argument("--name", required=True)
     parser.add_argument("--email", required=True)
     parser.add_argument("--phone", required=True)
-    parser.add_argument("--password", required=True, help="Use at least 8 characters")
+    parser.add_argument(
+        "--password",
+        required=True,
+        help="Use 12+ characters with upper, lower, number, and special character",
+    )
     parser.add_argument("--district", default="Colombo")
     args = parser.parse_args()
-    if len(args.password) < 8:
-        parser.error("--password must contain at least 8 characters")
+    password_error = get_password_validation_error(args.password)
+    if password_error:
+        parser.error(f"--password invalid: {password_error}")
     asyncio.run(create_admin(args))
 
 

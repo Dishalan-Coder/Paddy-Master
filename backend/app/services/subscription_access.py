@@ -1,6 +1,6 @@
-"""Subscription and farmer trial access rules."""
+"""Subscription and farmer access rules."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Any
 
 from app.models.payment import SubscriptionStatus
@@ -10,9 +10,9 @@ ACTIVE_SUBSCRIPTION_STATUSES = {
     SubscriptionStatus.TRIALING.value,
 }
 
-FARMER_FREE_TRIAL_DAYS = 21
-FARMER_MONTHLY_PRICE_LKR = 150
-BUYER_MONTHLY_PRICE_LKR = 300
+FARMER_FREE_TRIAL_DAYS = 0
+FARMER_MONTHLY_PRICE_LKR = 1000
+BUYER_MONTHLY_PRICE_LKR = 650
 FARMER_PREMIUM_FEATURES = ("marketplace", "smart_advisory", "orders")
 
 
@@ -38,15 +38,11 @@ def plan_price_lkr(role: str | None) -> int:
 
 def farmer_free_trial_ends_at(user: dict, now: datetime | None = None) -> datetime:
     now = now or datetime.now(timezone.utc)
-    created_at = _as_datetime(user.get("created_at")) or now
-    return created_at + timedelta(days=FARMER_FREE_TRIAL_DAYS)
+    return _as_datetime(user.get("created_at")) or now
 
 
 def is_farmer_free_trial_active(user: dict, now: datetime | None = None) -> bool:
-    if user.get("role") != "farmer":
-        return False
-    now = now or datetime.now(timezone.utc)
-    return now <= farmer_free_trial_ends_at(user, now)
+    return False
 
 
 def has_farmer_premium_access(user: dict) -> bool:
@@ -54,11 +50,7 @@ def has_farmer_premium_access(user: dict) -> bool:
 
 
 def has_farmer_general_access(user: dict) -> bool:
-    return (
-        user.get("role") != "farmer"
-        or is_subscription_active(user)
-        or is_farmer_free_trial_active(user)
-    )
+    return user.get("role") != "farmer" or is_subscription_active(user)
 
 
 def access_summary(user: dict) -> dict:
@@ -72,16 +64,15 @@ def access_summary(user: dict) -> dict:
     if role != "farmer":
         return summary
 
-    trial_ends_at = farmer_free_trial_ends_at(user)
-    free_trial_active = is_farmer_free_trial_active(user)
     summary.update(
         {
-            "free_trial_days": FARMER_FREE_TRIAL_DAYS,
-            "free_trial_ends_at": trial_ends_at.isoformat(),
-            "free_trial_active": free_trial_active,
+            "free_trial_days": None,
+            "free_trial_ends_at": None,
+            "free_trial_active": False,
+            "subscription_required": True,
             "premium_features": list(FARMER_PREMIUM_FEATURES),
             "premium_features_active": subscription_active,
-            "general_features_active": subscription_active or free_trial_active,
+            "general_features_active": subscription_active,
         }
     )
     return summary

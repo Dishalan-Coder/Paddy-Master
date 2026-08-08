@@ -61,6 +61,8 @@ def farmer_token(fake_database):
             "phone": "0770000033",
             "role": "farmer",
             "district": "Anuradhapura",
+            "subscription_status": "active",
+            "subscription_plan": "farmer_pro",
         }
     )
     return create_access_token({"sub": str(user_id), "role": "farmer"})

@@ -9,11 +9,9 @@ from app.services.subscription_access import (
 )
 
 FARMER_PREMIUM_REQUIRED_MESSAGE = (
-    "Farmer subscription required for Marketplace, Smart Advisory, and Orders"
+    "An active LKR 1000 farmer subscription is required to use Paddy Master features"
 )
-FARMER_TRIAL_EXPIRED_MESSAGE = (
-    "Your 21-day free access has ended. Start the LKR 150 farmer subscription to continue."
-)
+FARMER_SUBSCRIPTION_REQUIRED_MESSAGE = FARMER_PREMIUM_REQUIRED_MESSAGE
 
 
 def assert_farmer_premium_access(user: dict) -> None:
@@ -28,7 +26,7 @@ def assert_farmer_general_access(user: dict) -> None:
     if not has_farmer_general_access(user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=FARMER_TRIAL_EXPIRED_MESSAGE,
+            detail=FARMER_SUBSCRIPTION_REQUIRED_MESSAGE,
         )
 
 

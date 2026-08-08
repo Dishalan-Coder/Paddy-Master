@@ -7,7 +7,7 @@ import Button from '../common/Button';
 import ErrorAlert from '../common/ErrorAlert';
 import { useAuth } from '../../context/AuthContext';
 import {
-  getPasswordValidationError,
+  getRequiredPasswordValidationError,
   validateLoginId,
 } from '../../utils/validators';
 import { getApiErrorMessage } from '../../utils/forms';
@@ -119,7 +119,7 @@ export default function LoginForm() {
       next.login_id = t('validation.login_id_invalid');
     }
 
-    const passwordError = getPasswordValidationError(form.password);
+    const passwordError = getRequiredPasswordValidationError(form.password);
     if (passwordError) next.password = passwordError;
 
     return next;
