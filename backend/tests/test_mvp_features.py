@@ -1,6 +1,6 @@
 """Coverage for the expanded MVP routes and Mongo-safe date storage."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 import pytest
 from bson import ObjectId
@@ -30,7 +30,11 @@ def farmer_token(fake_database, **overrides):
 
 @pytest.mark.asyncio
 async def test_crop_and_expense_dates_are_mongo_safe_strings(fake_database):
-    user_id, token = farmer_token(fake_database)
+    user_id, token = farmer_token(
+        fake_database,
+        subscription_status="active",
+        subscription_plan="farmer_pro",
+    )
     farm_id = ObjectId()
     fake_database.farms.documents.append(
         {
@@ -78,7 +82,11 @@ async def test_crop_and_expense_dates_are_mongo_safe_strings(fake_database):
 
 @pytest.mark.asyncio
 async def test_create_farm_rejects_name_with_numbers(fake_database):
-    _user_id, token = farmer_token(fake_database)
+    _user_id, token = farmer_token(
+        fake_database,
+        subscription_status="active",
+        subscription_plan="farmer_pro",
+    )
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -110,9 +118,10 @@ async def test_subscription_status_defaults_to_inactive(fake_database):
     assert response.status_code == 200
     assert response.json()["status"] == "inactive"
     assert response.json()["active"] is False
-    assert response.json()["monthly_price_lkr"] == 150
-    assert response.json()["free_trial_days"] == 21
-    assert response.json()["free_trial_active"] is True
+    assert response.json()["monthly_price_lkr"] == 1000
+    assert response.json()["free_trial_days"] is None
+    assert response.json()["free_trial_active"] is False
+    assert response.json()["general_features_active"] is False
 
 
 @pytest.mark.asyncio
@@ -139,31 +148,13 @@ async def test_farmer_premium_features_require_subscription(fake_database):
     assert orders.status_code == 403
     assert (
         marketplace.json()["detail"]
-        == "Farmer subscription required for Marketplace, Smart Advisory, and Orders"
+        == "An active LKR 1000 farmer subscription is required to use Paddy Master features"
     )
 
 
 @pytest.mark.asyncio
-async def test_farmer_general_features_are_free_for_21_days(fake_database):
+async def test_farmer_general_features_require_subscription(fake_database):
     _user_id, token = farmer_token(fake_database)
-
-    transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as client:
-        response = await client.get(
-            "/api/v1/farms/",
-            headers={"Authorization": f"Bearer {token}"},
-        )
-
-    assert response.status_code == 200
-
-
-@pytest.mark.asyncio
-async def test_farmer_general_features_require_subscription_after_trial(
-    fake_database,
-):
-    _user_id, token = farmer_token(
-        fake_database, created_at=datetime.now(timezone.utc) - timedelta(days=22)
-    )
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -175,15 +166,14 @@ async def test_farmer_general_features_require_subscription_after_trial(
     assert response.status_code == 403
     assert (
         response.json()["detail"]
-        == "Your 21-day free access has ended. Start the LKR 150 farmer subscription to continue."
+        == "An active LKR 1000 farmer subscription is required to use Paddy Master features"
     )
 
 
 @pytest.mark.asyncio
-async def test_active_farmer_subscription_unlocks_features_after_trial(fake_database):
+async def test_active_farmer_subscription_unlocks_features(fake_database):
     _user_id, token = farmer_token(
         fake_database,
-        created_at=datetime.now(timezone.utc) - timedelta(days=22),
         subscription_status="active",
         subscription_plan="farmer_pro",
     )

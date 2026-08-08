@@ -4,26 +4,42 @@ from typing import Optional
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
-from app.utils.validators import get_name_validation_error, get_phone_validation_error
+from app.utils.validators import (
+    PASSWORD_MAX_LENGTH,
+    get_name_validation_error,
+    get_password_validation_error,
+    get_phone_validation_error,
+)
 
 
 class LoginRequest(BaseModel):
     login_id: str = Field(
         ..., min_length=3, max_length=120, description="Phone number or email"
     )
-    password: str = Field(..., min_length=6, max_length=128)
+    password: str = Field(...)
 
     @field_validator("login_id")
     @classmethod
     def clean_login_id(cls, value: str) -> str:
         return value.strip().lower() if "@" in value else value.strip()
 
+    @field_validator("password")
+    @classmethod
+    def validate_login_password(cls, value: str) -> str:
+        if not value:
+            raise ValueError("Password is required")
+        if len(value) > PASSWORD_MAX_LENGTH:
+            raise ValueError(
+                f"Password must be {PASSWORD_MAX_LENGTH} characters or less"
+            )
+        return value
+
 
 class RegisterRequest(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=100)
     phone: str = Field(...)
     email: EmailStr
-    password: str = Field(..., min_length=6, max_length=128)
+    password: str = Field(...)
     role: str = Field(..., pattern="^(farmer|buyer)$")
     district: Optional[str] = Field(default=None, max_length=100)
 
@@ -44,6 +60,14 @@ class RegisterRequest(BaseModel):
     @classmethod
     def validate_full_name(cls, value: str) -> str:
         error = get_name_validation_error(value, "Full name")
+        if error:
+            raise ValueError(error)
+        return value
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_strength(cls, value: str) -> str:
+        error = get_password_validation_error(value)
         if error:
             raise ValueError(error)
         return value

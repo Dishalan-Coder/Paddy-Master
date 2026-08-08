@@ -23,7 +23,7 @@ export default function ProtectedRoute({ children, roles, farmerAccess }) {
     if (!allowed) {
       return (
         <Navigate
-          to={`/billing?required=${farmerAccess}`}
+          to="/billing?required=subscription"
           replace
           state={{ from: location.pathname }}
         />

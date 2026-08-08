@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ProfilePage, {
   getChangedProfilePayload,
+  validatePasswordChangeForm,
   validateProfileForm,
 } from '../src/pages/ProfilePage';
 import profileService from '../src/services/profileService';
@@ -48,6 +49,7 @@ const mocks = vi.hoisted(() => {
       wallet_balance: 2500,
     },
     update: vi.fn(),
+    changePassword: vi.fn(),
     uploadPhoto: vi.fn(),
     profileFields,
     buildProfileUpdatePayload,
@@ -67,6 +69,7 @@ vi.mock('../src/services/profileService', () => ({
   buildProfileUpdatePayload: mocks.buildProfileUpdatePayload,
   default: {
     update: mocks.update,
+    changePassword: mocks.changePassword,
     uploadPhoto: mocks.uploadPhoto,
   },
 }));
@@ -139,6 +142,20 @@ describe('ProfilePage', () => {
     ).toEqual({
       district: 'Polonnaruwa',
       address: 'Main Road',
+    });
+  });
+
+  it('validates password change values', () => {
+    expect(
+      validatePasswordChangeForm({
+        current_password: '',
+        new_password: 'weakpass',
+        confirm_password: 'different',
+      }),
+    ).toEqual({
+      current_password: 'Current password is required.',
+      new_password: 'Password must be at least 12 characters.',
+      confirm_password: 'Passwords do not match.',
     });
   });
 
@@ -254,5 +271,37 @@ describe('ProfilePage', () => {
       ).toBeInTheDocument();
     });
     expect(profileService.update).not.toHaveBeenCalled();
+  });
+
+  it('updates the password from the security form', async () => {
+    mocks.changePassword.mockResolvedValueOnce({
+      message: 'Password updated successfully',
+    });
+    render(<ProfilePage />);
+
+    fireEvent.change(screen.getByLabelText('Current password'), {
+      target: { value: 'SecureHarvest123!' },
+    });
+    fireEvent.change(screen.getByLabelText('New password'), {
+      target: { value: 'FreshHarvest456!' },
+    });
+    fireEvent.change(screen.getByLabelText('Confirm new password'), {
+      target: { value: 'FreshHarvest456!' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /update password/i }));
+
+    await waitFor(() => {
+      expect(mocks.changePassword).toHaveBeenCalledWith({
+        current_password: 'SecureHarvest123!',
+        new_password: 'FreshHarvest456!',
+      });
+      expect(
+        screen.getByText('Password updated successfully.'),
+      ).toBeInTheDocument();
+    });
+
+    expect(screen.getByLabelText('Current password')).toHaveValue('');
+    expect(screen.getByLabelText('New password')).toHaveValue('');
+    expect(screen.getByLabelText('Confirm new password')).toHaveValue('');
   });
 });

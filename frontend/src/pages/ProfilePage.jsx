@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import Button from '../components/common/Button';
 import ErrorAlert from '../components/common/ErrorAlert';
+import PasswordField from '../components/auth/PasswordField';
 import profileService, {
   buildProfileUpdatePayload,
   PROFILE_FIELDS,
@@ -27,6 +28,8 @@ import { translateApiMessage } from '../utils/messages';
 import i18n from '../i18n';
 import {
   getNameValidationError,
+  getPasswordValidationError,
+  getRequiredPasswordValidationError,
   getPhoneValidationError,
   validateEmail,
 } from '../utils/validators';
@@ -38,6 +41,11 @@ const INITIAL_FORM = {
   district: '',
   address: '',
   bio: '',
+};
+const INITIAL_PASSWORD_FORM = {
+  current_password: '',
+  new_password: '',
+  confirm_password: '',
 };
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
 const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -181,6 +189,30 @@ export const validateProfileForm = (values = {}) => {
   return next;
 };
 
+export const validatePasswordChangeForm = (values = {}) => {
+  const next = {};
+  const currentPasswordError = getRequiredPasswordValidationError(
+    values.current_password || '',
+    translate('pages.profile.current_password_required'),
+  );
+  if (currentPasswordError) next.current_password = currentPasswordError;
+
+  const newPasswordError = getPasswordValidationError(values.new_password || '');
+  if (newPasswordError) {
+    next.new_password = newPasswordError;
+  } else if (values.current_password === values.new_password) {
+    next.new_password = translate('pages.profile.new_password_different');
+  }
+
+  if (!values.confirm_password) {
+    next.confirm_password = translate('validation.confirm_password');
+  } else if (values.new_password !== values.confirm_password) {
+    next.confirm_password = translate('validation.passwords_match');
+  }
+
+  return next;
+};
+
 export const getChangedProfilePayload = (
   currentProfile = {},
   nextValues = {},
@@ -202,11 +234,16 @@ export default function ProfilePage() {
   const { t } = useTranslation();
   const { user, refreshProfile, setUser } = useAuth();
   const [form, setForm] = useState(INITIAL_FORM);
+  const [passwordForm, setPasswordForm] = useState(INITIAL_PASSWORD_FORM);
   const [errors, setErrors] = useState({});
+  const [passwordErrors, setPasswordErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [passwordLoading, setPasswordLoading] = useState(false);
   const [photoLoading, setPhotoLoading] = useState(false);
   const [error, setError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
   const [success, setSuccess] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -228,6 +265,14 @@ export default function ProfilePage() {
     });
     setError('');
     setSuccess('');
+  };
+
+  const changePasswordField = (event) => {
+    const { name, value } = event.target;
+    setPasswordForm((current) => ({ ...current, [name]: value }));
+    setPasswordErrors((current) => ({ ...current, [name]: '' }));
+    setPasswordError('');
+    setPasswordSuccess('');
   };
 
   const submit = async (event) => {
@@ -266,6 +311,40 @@ export default function ProfilePage() {
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const submitPassword = async (event) => {
+    event.preventDefault();
+    const nextErrors = validatePasswordChangeForm(passwordForm);
+
+    if (Object.keys(nextErrors).length) {
+      setPasswordErrors(nextErrors);
+      setPasswordSuccess('');
+      return;
+    }
+
+    setPasswordLoading(true);
+    setPasswordError('');
+    setPasswordSuccess('');
+
+    try {
+      await profileService.changePassword({
+        current_password: passwordForm.current_password,
+        new_password: passwordForm.new_password,
+      });
+      setPasswordForm(INITIAL_PASSWORD_FORM);
+      setPasswordErrors({});
+      setPasswordSuccess(t('pages.profile.password_updated'));
+    } catch (requestError) {
+      setPasswordError(
+        getApiErrorMessage(
+          requestError,
+          t('pages.profile.password_update_failed'),
+        ),
+      );
+    } finally {
+      setPasswordLoading(false);
     }
   };
 
@@ -412,11 +491,12 @@ export default function ProfilePage() {
           )}
         </aside>
 
-        <form
-          onSubmit={submit}
-          className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
-          noValidate
-        >
+        <div className="space-y-6">
+          <form
+            onSubmit={submit}
+            className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+            noValidate
+          >
           <div className="mb-6">
             <h2 className="text-xl font-black">
               {t('pages.profile.personal_info')}
@@ -567,7 +647,68 @@ export default function ProfilePage() {
               {t('common.save_profile')}
             </Button>
           </div>
-        </form>
+          </form>
+
+          <form
+            onSubmit={submitPassword}
+            className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+            noValidate
+          >
+            <div className="mb-6">
+              <h2 className="text-xl font-black">
+                {t('pages.profile.security')}
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                {t('pages.profile.security_copy')}
+              </p>
+            </div>
+            <ErrorAlert
+              message={passwordError}
+              onDismiss={() => setPasswordError('')}
+            />
+            {passwordSuccess && (
+              <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">
+                {passwordSuccess}
+              </div>
+            )}
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <PasswordField
+                  id="profile_current_password"
+                  name="current_password"
+                  label={t('pages.profile.current_password')}
+                  value={passwordForm.current_password}
+                  onChange={changePasswordField}
+                  error={passwordErrors.current_password}
+                  autoComplete="current-password"
+                />
+              </div>
+              <PasswordField
+                id="profile_new_password"
+                name="new_password"
+                label={t('pages.profile.new_password')}
+                value={passwordForm.new_password}
+                onChange={changePasswordField}
+                error={passwordErrors.new_password}
+                autoComplete="new-password"
+              />
+              <PasswordField
+                id="profile_confirm_password"
+                name="confirm_password"
+                label={t('pages.profile.confirm_new_password')}
+                value={passwordForm.confirm_password}
+                onChange={changePasswordField}
+                error={passwordErrors.confirm_password}
+                autoComplete="new-password"
+              />
+            </div>
+            <div className="mt-6 flex justify-end">
+              <Button type="submit" loading={passwordLoading}>
+                {t('pages.profile.update_password')}
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

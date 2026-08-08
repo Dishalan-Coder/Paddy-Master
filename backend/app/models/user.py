@@ -2,8 +2,10 @@
 
 from datetime import datetime, timezone
 from typing import Optional, List
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from enum import Enum
+
+from app.utils.validators import get_password_validation_error
 
 
 class UserRole(str, Enum):
@@ -29,7 +31,15 @@ class UserBase(BaseModel):
 
 
 class UserCreate(UserBase):
-    password: str = Field(..., min_length=6, max_length=128)
+    password: str = Field(...)
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_strength(cls, value: str) -> str:
+        error = get_password_validation_error(value)
+        if error:
+            raise ValueError(error)
+        return value
 
 
 class UserInDB(UserBase):

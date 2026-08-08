@@ -11,6 +11,9 @@ export default function PasswordField({
   onChange,
   error,
   autoComplete,
+  describedBy,
+  onFocus,
+  onBlur,
 }) {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
@@ -19,6 +22,9 @@ export default function PasswordField({
   const action = visible
     ? t('common.hide', { defaultValue: 'Hide' })
     : t('common.show', { defaultValue: 'Show' });
+  const ariaDescribedBy = [error ? errorId : null, describedBy]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div>
@@ -33,13 +39,15 @@ export default function PasswordField({
           type={visible ? 'text' : 'password'}
           value={value}
           onChange={onChange}
+          onFocus={onFocus}
+          onBlur={onBlur}
           className={clsx(
             'input-field pl-11 pr-12',
             error && 'border-red-300 focus:border-red-500 focus:ring-red-100',
           )}
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={ariaDescribedBy || undefined}
         />
         <button
           type="button"

@@ -18,6 +18,8 @@ async def test_create_crop_without_farm(fake_database):
             "email": "farmer@example.com",
             "phone": "0770000001",
             "role": "farmer",
+            "subscription_status": "active",
+            "subscription_plan": "farmer_pro",
         }
     )
     token = create_access_token({"sub": str(user_id), "role": "farmer"})

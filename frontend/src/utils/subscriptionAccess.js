@@ -1,5 +1,5 @@
-export const FARMER_FREE_TRIAL_DAYS = 21;
-export const FARMER_MONTHLY_PRICE_LKR = 150;
+export const FARMER_FREE_TRIAL_DAYS = 0;
+export const FARMER_MONTHLY_PRICE_LKR = 1000;
 
 const ACTIVE_STATUSES = new Set(['active', 'trialing']);
 
@@ -24,13 +24,7 @@ export const getFreeTrialEndsAt = (user = {}) => {
   );
 };
 
-export const isFarmerFreeTrialActive = (user = {}) => {
-  if (user?.role !== 'farmer') return false;
-  if (typeof user?.access?.free_trial_active === 'boolean') {
-    return user.access.free_trial_active;
-  }
-  return new Date() <= getFreeTrialEndsAt(user);
-};
+export const isFarmerFreeTrialActive = () => false;
 
 export const hasFarmerPremiumAccess = (user = {}) =>
   user?.role !== 'farmer' ||
@@ -40,12 +34,11 @@ export const hasFarmerPremiumAccess = (user = {}) =>
 export const hasFarmerGeneralAccess = (user = {}) =>
   user?.role !== 'farmer' ||
   Boolean(user?.access?.general_features_active) ||
-  hasActiveSubscription(user) ||
-  isFarmerFreeTrialActive(user);
+  hasActiveSubscription(user);
 
 export const getFarmerAccessNoticeType = (user = {}) => {
   if (user?.role !== 'farmer') return '';
-  if (!hasFarmerPremiumAccess(user)) return 'premium';
-  if (!hasFarmerGeneralAccess(user)) return 'trial';
+  if (!hasFarmerGeneralAccess(user)) return 'subscription';
+  if (!hasFarmerPremiumAccess(user)) return 'subscription';
   return '';
 };

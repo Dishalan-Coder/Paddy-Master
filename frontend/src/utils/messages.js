@@ -32,6 +32,7 @@ const API_MESSAGE_KEYS = {
   'Cancelled orders cannot be paid': 'api_errors.cancelled_order_pay',
   'Crop not found': 'api_errors.crop_not_found',
   'Crop not found or not owned by you': 'api_errors.crop_not_owned',
+  'Current password is incorrect': 'api_errors.current_password_incorrect',
   'Database unavailable': 'api_errors.database_unavailable',
   "Delete the farm's crops first": 'api_errors.delete_farm_crops_first',
   'Each image must be 5 MB or smaller': 'api_errors.each_image_size',
@@ -40,7 +41,7 @@ const API_MESSAGE_KEYS = {
   'Expected harvest date must be after planting date': 'validation.harvest_after_planting',
   'Farm not found': 'api_errors.farm_not_found',
   'Farm not found or not owned by you': 'api_errors.farm_not_owned',
-  'Farmer subscription required for Marketplace, Smart Advisory, and Orders':
+  'An active LKR 1000 farmer subscription is required to use Paddy Master features':
     'api_errors.farmer_premium_required',
   'Image must be 5 MB or smaller': 'validation.image_size_simple',
   'Image storage is currently unavailable': 'api_errors.image_storage_unavailable',
@@ -58,6 +59,8 @@ const API_MESSAGE_KEYS = {
   'Invalid or expired token': 'api_errors.invalid_expired_token',
   'Message cannot be empty': 'api_errors.message_empty',
   'Minimum price cannot exceed maximum price': 'api_errors.min_price_exceeds_max',
+  'New password must be different from the current password':
+    'api_errors.new_password_different',
   'No valid fields to update': 'api_errors.no_valid_fields',
   'Notification not found': 'api_errors.notification_not_found',
   'Only bank transfers require administrator confirmation': 'api_errors.only_bank_confirm',
@@ -92,8 +95,6 @@ const API_MESSAGE_KEYS = {
   'You cannot message yourself': 'api_errors.message_self',
   'You cannot order your own product': 'api_errors.order_own_product',
   'Only numbers can be entered': 'validation.only_numbers',
-  'Your 21-day free access has ended. Start the LKR 150 farmer subscription to continue.':
-    'api_errors.farmer_trial_expired',
 };
 
 const API_MESSAGE_OPTIONS = {

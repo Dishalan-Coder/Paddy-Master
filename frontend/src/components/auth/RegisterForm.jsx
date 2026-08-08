@@ -11,6 +11,7 @@ import { DISTRICTS } from '../../utils/constants';
 import { formatDistrict } from '../../utils/formatters';
 import {
   getNameValidationError,
+  getPasswordRequirements,
   getPasswordValidationError,
   getPhoneValidationError,
   validateEmail,
@@ -86,6 +87,41 @@ function CropField() {
         ))}
       </svg>
     </div>
+  );
+}
+
+function PasswordRequirements({ items }) {
+  const { t } = useTranslation();
+
+  return (
+    <ul
+      id="password-requirements"
+      className="mt-2 grid gap-1 text-xs"
+      aria-label={t('validation.password_requirements')}
+    >
+      {items.map((item) => (
+        <li
+          key={item.key}
+          className={clsx(
+            'flex items-start gap-2 leading-5 transition-colors',
+            item.met ? 'text-emerald-700' : 'text-slate-500',
+          )}
+        >
+          <span
+            className={clsx(
+              'mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border',
+              item.met
+                ? 'border-emerald-600 bg-emerald-600 text-white'
+                : 'border-slate-300 bg-white',
+            )}
+            aria-hidden="true"
+          >
+            {item.met ? <Check className="h-3 w-3" /> : null}
+          </span>
+          <span>{item.label}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -235,6 +271,9 @@ export default function RegisterForm() {
     onFocus: () => setFocused(name),
     onBlur: () => setFocused(''),
   });
+  const passwordRequirements = getPasswordRequirements(form.password);
+  const showPasswordRequirements =
+    focused === 'password' || Boolean(form.password) || Boolean(errors.password);
 
   return (
     <div className="relative w-full max-w-lg">
@@ -381,8 +420,14 @@ export default function RegisterForm() {
                   onChange={change}
                   error={errors.password}
                   autoComplete="new-password"
+                  describedBy={
+                    showPasswordRequirements ? 'password-requirements' : undefined
+                  }
                   {...focusHandlers('password')}
                 />
+                {showPasswordRequirements ? (
+                  <PasswordRequirements items={passwordRequirements} />
+                ) : null}
               </div>
               <div className="rf-enter rf-enter-5">
                 <PasswordField

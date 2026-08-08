@@ -7,12 +7,17 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
+from app.core.security import hash_password, verify_password
 from app.db.mongodb import get_database_or_raise
 from app.middleware.auth_middleware import get_current_user
 from app.services import s3_service
 from app.services.subscription_access import access_summary
 from app.utils.mongo import serialize_document
-from app.utils.validators import get_name_validation_error, get_phone_validation_error
+from app.utils.validators import (
+    get_name_validation_error,
+    get_password_validation_error,
+    get_phone_validation_error,
+)
 
 router = APIRouter()
 MAX_IMAGE_SIZE = 5 * 1024 * 1024
@@ -115,6 +120,19 @@ class ProfileUpdate(BaseModel):
         return value
 
 
+class PasswordUpdate(BaseModel):
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=1, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, value: str):
+        error = get_password_validation_error(value)
+        if error:
+            raise ValueError(error)
+        return value
+
+
 @router.get("/me")
 async def get_my_profile(user=Depends(get_current_user)):
     return present_user(user)
@@ -155,6 +173,35 @@ async def update_profile(update_data: ProfileUpdate, user=Depends(get_current_us
         raise HTTPException(status_code=404, detail="User not found")
 
     return present_user(result)
+
+
+@router.put("/me/password")
+async def update_password(update_data: PasswordUpdate, user=Depends(get_current_user)):
+    if not verify_password(
+        update_data.current_password, user.get("hashed_password", "")
+    ):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+
+    if update_data.current_password == update_data.new_password:
+        raise HTTPException(
+            status_code=400,
+            detail="New password must be different from the current password",
+        )
+
+    db = get_database_or_raise()
+    result = await db.users.update_one(
+        {"_id": user["_id"]},
+        {
+            "$set": {
+                "hashed_password": hash_password(update_data.new_password),
+                "updated_at": datetime.now(timezone.utc),
+            }
+        },
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    return {"message": "Password updated successfully"}
 
 
 @router.post("/me/photo")

@@ -650,105 +650,6 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="roles" className="bg-slate-950 py-20 text-white lg:py-24">
-          <div className="mx-auto max-w-7xl px-5 lg:px-8">
-            <Reveal className="max-w-2xl">
-              <p className="section-kicker text-emerald-200">
-                {t('landing.nav_roles')}
-              </p>
-              <h2 className="section-title text-white">
-                {t('landing.roles_title')}
-              </h2>
-            </Reveal>
-            <div className="mt-12 grid gap-5 lg:grid-cols-3">
-              {roleCards.map(({ icon: Icon, titleKey, textKey }, index) => (
-                <Reveal
-                  key={titleKey}
-                  delay={index * 100}
-                  as="article"
-                  className="group rounded-lg border border-white/10 bg-white/[0.06] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/30 hover:bg-white/[0.09]"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="grid h-11 w-11 place-items-center rounded-lg bg-emerald-300 text-slate-950 transition-transform duration-300 group-hover:scale-110">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <span className="text-3xl font-black text-white/15">
-                      0{index + 1}
-                    </span>
-                  </div>
-                  <h3 className="mt-6 text-xl font-black">{t(titleKey)}</h3>
-                  <p className="mt-3 text-sm leading-6 text-slate-300">
-                    {t(textKey)}
-                  </p>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="workflow" className="bg-white py-20 lg:py-24">
-          <div className="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:px-8">
-            <Reveal>
-              <p className="section-kicker">{t('landing.nav_workflow')}</p>
-              <h2 className="section-title">
-                {t('landing.workflow_title')}
-              </h2>
-              <p className="section-copy">
-                {t('landing.workflow_copy')}
-              </p>
-            </Reveal>
-            <div className="grid gap-4">
-              {workflowSteps.map(([n, titleKey, textKey], i) => (
-                <Reveal
-                  key={n}
-                  delay={i * 90}
-                  className="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md sm:grid-cols-[auto_1fr]"
-                >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-emerald-700 text-sm font-black text-white">
-                    {n}
-                  </span>
-                  <div>
-                    <p className="font-black">{t(titleKey)}</p>
-                    <p className="mt-1 text-sm leading-6 text-slate-600">
-                      {t(textKey)}
-                    </p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="deployment" className="bg-[#f7f9f5] py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl px-5 lg:px-8">
-            <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
-              <Reveal>
-                <p className="section-kicker">{t('landing.nav_deployment')}</p>
-                <h2 className="section-title">
-                  {t('landing.deployment_title')}
-                </h2>
-              </Reveal>
-              <Reveal delay={100} className="section-copy max-w-3xl lg:justify-self-end">
-                {t('landing.deployment_copy')}
-              </Reveal>
-            </div>
-            <div className="mt-10 grid gap-4 md:grid-cols-2">
-              {deploymentNotes.map((noteKey, i) => (
-                <Reveal
-                  key={noteKey}
-                  delay={i * 60}
-                  className="flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
-                >
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-                  <p className="text-sm font-semibold leading-6 text-slate-700">
-                    {t(noteKey)}
-                  </p>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <section className="bg-slate-950 px-5 py-16 text-center text-white lg:px-8">
           <Reveal className="mx-auto max-w-3xl">
             <div className="lp-cta-icon mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-300/10">
@@ -757,9 +658,8 @@ export default function LandingPage() {
             <h2 className="mt-5 font-display text-3xl font-black sm:text-4xl">
               {t('landing.cta_title')}
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-slate-300">
-              {t('landing.cta_copy')}
-            </p>
+            
+            
             <Link
               to="/register"
               className="group mt-7 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3.5 font-black text-slate-950 transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-50 hover:shadow-lg"

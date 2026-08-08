@@ -59,10 +59,10 @@ describe('RegisterForm', () => {
       target: { value: 'Anuradhapura' },
     });
     fireEvent.change(screen.getByLabelText('Password'), {
-      target: { value: 'secret1' },
+      target: { value: 'SecureHarvest123!' },
     });
     fireEvent.change(screen.getByLabelText('Confirm password'), {
-      target: { value: 'secret2' },
+      target: { value: 'SecureHarvest124!' },
     });
     fireEvent.click(screen.getByLabelText(/I agree to the Terms/i));
     fireEvent.click(screen.getByRole('button', { name: /register/i }));
@@ -101,6 +101,41 @@ describe('RegisterForm', () => {
       target: { value: 'Anuradhapura' },
     });
     fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'SecureHarvest123!' },
+    });
+    fireEvent.change(screen.getByLabelText('Confirm password'), {
+      target: { value: 'SecureHarvest123!' },
+    });
+    fireEvent.click(screen.getByLabelText(/I agree to the Terms/i));
+    fireEvent.click(screen.getByRole('button', { name: /register/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('Full name cannot contain numbers.'),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('shows strong password validation errors', async () => {
+    render(
+      <BrowserRouter>
+        <RegisterForm />
+      </BrowserRouter>,
+    );
+
+    fireEvent.change(screen.getByLabelText('Full name'), {
+      target: { value: 'Farmer User' },
+    });
+    fireEvent.change(screen.getByLabelText('Phone number'), {
+      target: { value: '0771234567' },
+    });
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'farmer@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText('District / Region'), {
+      target: { value: 'Anuradhapura' },
+    });
+    fireEvent.change(screen.getByLabelText('Password'), {
       target: { value: 'secret1' },
     });
     fireEvent.change(screen.getByLabelText('Confirm password'), {
@@ -111,7 +146,13 @@ describe('RegisterForm', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText('Full name cannot contain numbers.'),
+        screen.getAllByText('Password must be at least 12 characters.'),
+      ).toHaveLength(2);
+      expect(
+        screen.getByText('Password must include at least one uppercase letter.'),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText('Password must include at least one special character.'),
       ).toBeInTheDocument();
     });
   });
