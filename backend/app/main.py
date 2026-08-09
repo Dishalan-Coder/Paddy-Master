@@ -3,7 +3,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -47,11 +47,14 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
 
     @app.get("/health")
-    async def health_check():
+    async def health_check(response: Response):
+        database_connected = get_database() is not None
+        if not database_connected:
+            response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
         return {
-            "status": "ok",
+            "status": "ok" if database_connected else "unavailable",
             "service": "paddy-master-api",
-            "database": "connected" if get_database() is not None else "disconnected",
+            "database": "connected" if database_connected else "disconnected",
         }
 
     return app
