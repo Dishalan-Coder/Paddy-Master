@@ -12,8 +12,10 @@
 
 ## Frontend and delivery
 
+- Copy `.env.production.example` to `.env.production`, fill in real production values, and keep `.env.production` out of git.
 - Use `docker-compose.prod.yml` with `.env.production` for deployment-oriented defaults.
 - Confirm the frontend health endpoint returns `200` at `/healthz`.
+- Confirm the backend health endpoint returns `200` at `/health`; a `503` response means MongoDB is not connected.
 - Serve the site behind HTTPS and configure DNS, certificate renewal, CDN/WAF, and access logs.
 - Keep `/api/v1` and `/uploads` same-origin through the Nginx proxy unless an external API gateway is intentionally configured.
 - Validate social metadata, favicon, web manifest, robots rules, and cache headers after deployment.

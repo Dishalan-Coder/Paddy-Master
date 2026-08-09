@@ -111,6 +111,7 @@ Use the production compose file for a deployable single-host setup. It keeps Mon
 
 ```bash
 # Create .env.production with real domain, Mongo credentials, secrets, CORS origins, and storage settings.
+cp .env.production.example .env.production
 docker compose --env-file .env.production -f docker-compose.prod.yml up --build -d
 ```
 
@@ -120,6 +121,7 @@ Production defaults:
 - API: available through the frontend origin at `/api/v1`
 - Uploads: available through the frontend origin at `/uploads`
 - Frontend health check: `/healthz`
+- Backend health check: `/health`, proxied through Nginx and returning `503` until MongoDB is connected
 
 Place HTTPS, DNS, certificate renewal, and optional CDN/WAF controls at the load balancer or reverse proxy in front of the frontend container. Configure Stripe live-mode keys, price IDs, and webhook signing secrets before accepting real subscription payments.
 
@@ -199,6 +201,8 @@ Register the backend webhook URL in Stripe as `/api/v1/payments/subscription/web
 | `CORS_ORIGINS` | Comma-separated allowed frontend origins |
 | `PUBLIC_SITE_URL` | Frontend origin used for Stripe redirects |
 | `WEATHER_API_KEY` | Optional OpenWeatherMap API key |
+| `OPENAI_API_KEY` | Optional OpenAI API key for AI-generated farmer advisories; rule-based advisories are used when blank |
+| `OPENAI_MODEL` | OpenAI model used when `OPENAI_API_KEY` is configured |
 | `AWS_ACCESS_KEY_ID` | Optional S3 access key |
 | `AWS_SECRET_ACCESS_KEY` | Optional S3 secret |
 | `AWS_REGION` | S3 region |
@@ -272,17 +276,21 @@ paddy-master/
 npm test
 npm run build
 
+# Backend
+python3 -m pytest
+
 # Deployment config
-docker compose --env-file .env.production -f docker-compose.prod.yml config
+docker compose --env-file .env.production.example -f docker-compose.prod.yml config
 ```
 
 Validated in this pass:
 
-- Frontend: **30 tests passed**
+- Backend: **50 tests passed**
+- Frontend: **33 tests passed**
 - Frontend production build: passed
-- Production Docker Compose config: rendered successfully
+- Production Docker Compose config with `.env.production.example`: rendered successfully
 
-Run the backend test suite, dependency audit, container scan, and live MongoDB/S3/Stripe checks in CI or the target deployment environment before release.
+Run dependency audits, container scans, and live MongoDB/S3/Stripe checks in CI or the target deployment environment before release.
 
 ## Production requirements
 

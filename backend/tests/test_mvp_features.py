@@ -171,6 +171,43 @@ async def test_farmer_general_features_require_subscription(fake_database):
 
 
 @pytest.mark.asyncio
+async def test_inactive_farmer_can_track_expenses_without_subscription(fake_database):
+    user_id, token = farmer_token(fake_database)
+    farm_id = ObjectId()
+    fake_database.farms.documents.append(
+        {
+            "_id": farm_id,
+            "farmer_id": user_id,
+            "name": "Free Expense Field",
+            "location": "Kilinochchi",
+            "area_acres": 1.5,
+        }
+    )
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        create_response = await client.post(
+            "/api/v1/expenses/",
+            json={
+                "farm_id": str(farm_id),
+                "category": "labor",
+                "amount": 4500,
+                "description": "Field preparation",
+                "expense_date": "2026-08-01",
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        list_response = await client.get(
+            "/api/v1/expenses/",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert create_response.status_code == 201
+    assert list_response.status_code == 200
+    assert list_response.json()[0]["description"] == "Field preparation"
+
+
+@pytest.mark.asyncio
 async def test_active_farmer_subscription_unlocks_features(fake_database):
     _user_id, token = farmer_token(
         fake_database,

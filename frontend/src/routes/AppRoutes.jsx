@@ -113,7 +113,7 @@ export default function AppRoutes() {
           />
           <Route
             path="/expenses"
-            element={farmerOnly(<ExpensesPage />, 'subscription')}
+            element={farmerOnly(<ExpensesPage />)}
           />
           <Route
             path="/recommendations"
