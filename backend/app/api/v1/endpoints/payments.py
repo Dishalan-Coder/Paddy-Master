@@ -1,6 +1,6 @@
 """Order payment and subscription billing endpoints."""
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
 
 from app.middleware.role_middleware import (
     require_admin,
@@ -36,8 +36,22 @@ async def confirm_bank_transfer(order_id: str, admin=Depends(require_admin)):
 
 
 @router.get("/subscription", response_model=SubscriptionStatusResponse)
-async def get_subscription(user=Depends(require_farmer_or_buyer)):
-    return payment_service.subscription_summary(user)
+async def get_subscription(
+    checkout_session_id: str | None = Query(default=None),
+    user=Depends(require_farmer_or_buyer),
+):
+    try:
+        return await payment_service.reconcile_checkout_session(
+            user, checkout_session_id
+        )
+    except StripeConfigurationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
+        ) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/subscription/checkout", response_model=StripeRedirectResponse)

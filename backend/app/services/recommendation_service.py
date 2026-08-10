@@ -270,7 +270,7 @@ def _rule_chat_reply(
 ) -> dict:
     question_text = question.strip()
     lines = [
-        "I couldn't reach the AI advisor right now, so here is a practical rule-based answer from your saved crop and weather records."
+        "Here is a practical advisory from your saved crop and weather records."
     ]
 
     if not crops:

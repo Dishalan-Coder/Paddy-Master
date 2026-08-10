@@ -145,6 +145,31 @@ def _plan_from_price(price_id: str | None, fallback: Any = None) -> str | None:
     return None
 
 
+def _subscription_id_from_session(session: Any) -> str | None:
+    subscription = _object_value(session, "subscription")
+    if isinstance(subscription, str):
+        return subscription
+    return _object_value(subscription, "id")
+
+
+def _session_user_id(session: Any) -> str | None:
+    metadata = _object_value(session, "metadata", {}) or {}
+    return metadata.get("user_id") or _object_value(session, "client_reference_id")
+
+
+def _session_belongs_to_user(session: Any, user: dict) -> bool:
+    user_id = str(user["_id"])
+    session_user_id = _session_user_id(session)
+    if session_user_id and session_user_id != user_id:
+        return False
+
+    customer_id = _object_value(session, "customer")
+    if customer_id and user.get("stripe_customer_id"):
+        return customer_id == user.get("stripe_customer_id")
+
+    return bool(session_user_id)
+
+
 async def pay_order(order_id: str, buyer_id, data: PaymentRequest) -> dict:
     db = get_database_or_raise()
     oid = object_id_or_none(order_id)
@@ -424,16 +449,23 @@ async def _sync_subscription(subscription: Any) -> dict | None:
 async def _sync_checkout_session(session: Any) -> dict | None:
     db = get_database_or_raise()
     metadata = _object_value(session, "metadata", {}) or {}
-    user_id = metadata.get("user_id") or _object_value(session, "client_reference_id")
+    user_id = _session_user_id(session)
     oid = object_id_or_none(user_id) if user_id else None
     if oid is None:
         return None
 
+    subscription_id = _subscription_id_from_session(session)
+    checkout_status = _object_value(session, "status")
+    subscription_status = (
+        SubscriptionStatus.ACTIVE.value
+        if checkout_status == "complete"
+        else SubscriptionStatus.INCOMPLETE.value
+    )
     update = {
         "stripe_customer_id": _object_value(session, "customer"),
-        "stripe_subscription_id": _object_value(session, "subscription"),
+        "stripe_subscription_id": subscription_id,
         "subscription_plan": metadata.get("plan"),
-        "subscription_status": SubscriptionStatus.ACTIVE.value,
+        "subscription_status": subscription_status,
         "updated_at": datetime.now(timezone.utc),
     }
     result = await db.users.find_one_and_update(
@@ -442,6 +474,39 @@ async def _sync_checkout_session(session: Any) -> dict | None:
         return_document=ReturnDocument.AFTER,
     )
     return serialize_document(result) if result else None
+
+
+async def reconcile_checkout_session(user: dict, session_id: str | None) -> dict:
+    """Verify a returned Stripe Checkout session and sync subscription state."""
+    if not session_id:
+        return subscription_summary(user)
+
+    stripe = _stripe_client()
+    try:
+        session = stripe.checkout.Session.retrieve(
+            session_id,
+            expand=["subscription"],
+        )
+    except Exception as exc:
+        raise RuntimeError(f"Could not verify Stripe checkout session: {exc}") from exc
+
+    if not _session_belongs_to_user(session, user):
+        raise ValueError("Stripe checkout session does not belong to this user")
+
+    synced_user = None
+    if _object_value(session, "status") == "complete":
+        synced_user = await _sync_checkout_session(session)
+        subscription = _object_value(session, "subscription")
+        if subscription:
+            if isinstance(subscription, str):
+                try:
+                    subscription = stripe.Subscription.retrieve(subscription)
+                except Exception:
+                    subscription = None
+            if subscription:
+                synced_user = await _sync_subscription(subscription)
+
+    return subscription_summary(synced_user or user)
 
 
 async def handle_stripe_webhook(payload: bytes, signature: str | None) -> dict:
@@ -474,7 +539,7 @@ async def handle_stripe_webhook(payload: bytes, signature: str | None) -> dict:
 
     if event_type == "checkout.session.completed":
         synced_user = await _sync_checkout_session(event_object)
-        subscription_id = _object_value(event_object, "subscription")
+        subscription_id = _subscription_id_from_session(event_object)
         if subscription_id:
             try:
                 synced_user = await _sync_subscription(

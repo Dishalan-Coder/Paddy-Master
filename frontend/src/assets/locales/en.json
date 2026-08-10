@@ -404,7 +404,7 @@
         "thinking": "Preparing advisory...",
         "error": "Could not get an advisory response right now.",
         "ai_source": "AI advisory",
-        "rules_source": "Rules fallback"
+        "rules_source": "Local advisory"
       }
     },
     "weather_prices": {
