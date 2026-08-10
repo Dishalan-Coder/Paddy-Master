@@ -25,7 +25,7 @@ export default function ProtectedRoute({ children, roles, farmerAccess }) {
         <Navigate
           to="/billing?required=subscription"
           replace
-          state={{ from: location.pathname }}
+          state={{ from: `${location.pathname}${location.search}` }}
         />
       );
     }

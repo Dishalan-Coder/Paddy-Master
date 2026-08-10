@@ -410,7 +410,9 @@
     "weather_prices": {
       "kicker": "Decision intelligence",
       "title": "Weather and market prices",
+      "buyer_title": "Market prices",
       "copy": "Use field conditions, agricultural warnings, and wholesale buyer offers before selling or buying paddy.",
+      "buyer_copy": "Publish wholesale buyer offers and compare regional paddy price trends before procurement.",
       "field_conditions": "Field conditions",
       "price_intelligence": "Price intelligence"
     },
@@ -661,6 +663,7 @@
     "buying_signal_copy": "The highest wholesale buyer offer now visible to farmers is {{price}} per {{unit}} kg. Keep your rates current before procurement starts.",
     "prices_weather": "Prices and weather",
     "prices_weather_copy": "Publish your rates and review field conditions before procurement.",
+    "buyer_market_prices_copy": "Publish your rates and compare regional price trends before procurement.",
     "open_insights": "Open insights",
     "new_supply": "New supply",
     "latest_listings": "Latest farmer listings"

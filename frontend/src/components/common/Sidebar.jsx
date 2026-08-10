@@ -39,7 +39,7 @@ const buyerLinks = [
   { to: '/marketplace', icon: Store, label: 'marketplace' },
   { to: '/orders', icon: ShoppingCart, label: 'orders' },
   { to: '/billing', icon: CreditCard, label: 'billing' },
-  { to: '/prices-weather', icon: CloudSun, label: 'prices_weather' },
+  { to: '/prices-weather', icon: DollarSign, label: 'market_prices' },
   { to: '/notifications', icon: Bell, label: 'notifications' },
   { to: '/profile', icon: UserRound, label: 'profile' },
 ];

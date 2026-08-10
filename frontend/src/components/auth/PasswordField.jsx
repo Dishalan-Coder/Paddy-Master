@@ -11,6 +11,7 @@ export default function PasswordField({
   onChange,
   error,
   autoComplete,
+  ignorePasswordManagers = false,
   describedBy,
   onFocus,
   onBlur,
@@ -46,6 +47,8 @@ export default function PasswordField({
             error && 'border-red-300 focus:border-red-500 focus:ring-red-100',
           )}
           autoComplete={autoComplete}
+          data-lpignore={ignorePasswordManagers ? 'true' : undefined}
+          data-1p-ignore={ignorePasswordManagers ? 'true' : undefined}
           aria-invalid={Boolean(error)}
           aria-describedby={ariaDescribedBy || undefined}
         />
