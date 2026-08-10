@@ -1,6 +1,7 @@
 """Coverage for the expanded MVP routes and Mongo-safe date storage."""
 
 from datetime import datetime, timezone
+from types import SimpleNamespace
 
 import pytest
 from bson import ObjectId
@@ -247,6 +248,81 @@ async def test_subscription_checkout_requires_stripe_configuration(
 
     assert response.status_code == 503
     assert "Stripe secret key is not configured" in response.json()["detail"]
+
+
+@pytest.mark.asyncio
+async def test_checkout_return_syncs_farmer_subscription_and_unlocks_features(
+    fake_database, monkeypatch
+):
+    user_id, token = farmer_token(
+        fake_database,
+        subscription_status="incomplete",
+        subscription_plan="farmer_pro",
+        stripe_customer_id="cus_farmer_123",
+    )
+    subscription = SimpleNamespace(
+        id="sub_farmer_123",
+        customer="cus_farmer_123",
+        metadata={"user_id": str(user_id), "plan": "farmer_pro"},
+        status="active",
+        items=SimpleNamespace(
+            data=[
+                SimpleNamespace(price=SimpleNamespace(id="price_farmer_pro")),
+            ],
+        ),
+        current_period_start=1786300200,
+        current_period_end=1788978600,
+        cancel_at_period_end=False,
+    )
+    checkout_session = SimpleNamespace(
+        id="cs_farmer_123",
+        status="complete",
+        customer="cus_farmer_123",
+        client_reference_id=str(user_id),
+        metadata={"user_id": str(user_id), "plan": "farmer_pro"},
+        subscription=subscription,
+    )
+
+    class FakeStripe:
+        class checkout:
+            class Session:
+                @staticmethod
+                def retrieve(session_id, **_kwargs):
+                    assert session_id == "cs_farmer_123"
+                    return checkout_session
+
+        class Subscription:
+            @staticmethod
+            def retrieve(subscription_id):
+                assert subscription_id == "sub_farmer_123"
+                return subscription
+
+    monkeypatch.setattr(payment_service, "_stripe_client", lambda: FakeStripe)
+    monkeypatch.setattr(
+        payment_service.settings, "STRIPE_FARMER_PRICE_ID", "price_farmer_pro"
+    )
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        subscription_response = await client.get(
+            "/api/v1/payments/subscription",
+            params={"checkout_session_id": "cs_farmer_123"},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        farms_response = await client.get(
+            "/api/v1/farms/",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert subscription_response.status_code == 200
+    assert subscription_response.json()["status"] == "active"
+    assert subscription_response.json()["active"] is True
+    assert farms_response.status_code == 200
+    assert fake_database.users.documents[0]["subscription_status"] == "active"
+    assert (
+        fake_database.users.documents[0]["stripe_subscription_id"]
+        == "sub_farmer_123"
+    )
 
 
 @pytest.mark.asyncio

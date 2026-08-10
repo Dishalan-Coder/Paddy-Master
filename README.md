@@ -87,9 +87,9 @@ Demo accounts:
 
 | Role | Email | Password |
 |---|---|---|
-| Administrator | `admin@paddymaster.lk` | `Demo123!` |
-| Farmer (Farmer Pro active) | `farmer@paddymaster.lk` | `Demo123!` |
-| Buyer | `buyer@paddymaster.lk` | `Demo123!` |
+| Administrator | `admin@paddymaster.lk` | `HarvestDemo123!` |
+| Farmer (Farmer Pro active) | `farmer@paddymaster.lk` | `HarvestDemo123!` |
+| Buyer | `buyer@paddymaster.lk` | `HarvestDemo123!` |
 
 The seed command is idempotent and intended only for local demonstration. It gives the demo farmer an active Farmer Pro subscription for premium farmer features.
 

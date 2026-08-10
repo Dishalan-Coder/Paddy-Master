@@ -271,7 +271,7 @@ async def test_advisory_chat_falls_back_to_rules_when_openai_fails(
     data = response.json()
     assert data["advisory_source"] == "rules"
     assert data["ai_model"] is None
-    assert "rule-based answer" in data["reply"]
+    assert "saved crop and weather records" in data["reply"]
     assert "local agriculture officer" in data["reply"]
     assert data["suggested_actions"]
 

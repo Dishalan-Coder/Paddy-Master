@@ -55,6 +55,7 @@ export default function BillingPage() {
 
   const plan = PLANS[user?.role] || PLANS.farmer;
   const checkoutState = searchParams.get('checkout');
+  const checkoutSessionId = searchParams.get('session_id');
   const requiredAccess = searchParams.get('required');
   const isActive = ACTIVE_STATUSES.has(subscription?.status);
   const isFarmer = user?.role === 'farmer';
@@ -76,7 +77,9 @@ export default function BillingPage() {
     setLoading(true);
     setError('');
     try {
-      const data = await paymentService.getSubscription();
+      const data = await paymentService.getSubscription(
+        checkoutState === 'success' ? checkoutSessionId : undefined,
+      );
       setSubscription(data);
       await refreshProfile();
     } catch (requestError) {
@@ -93,7 +96,7 @@ export default function BillingPage() {
 
   useEffect(() => {
     loadSubscription();
-  }, []);
+  }, [checkoutState, checkoutSessionId]);
 
   const startCheckout = async () => {
     setAction('checkout');
