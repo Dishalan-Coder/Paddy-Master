@@ -58,4 +58,22 @@ describe('LoginForm', () => {
     fireEvent.click(screen.getByRole('button', { name: /hide password/i }));
     expect(password).toHaveAttribute('type', 'password');
   });
+
+  it('keeps username suggestions after logout while suppressing password fill', () => {
+    window.history.pushState({}, '', '/login?logout=1');
+    render(
+      <BrowserRouter>
+        <LoginForm />
+      </BrowserRouter>,
+    );
+
+    expect(screen.getByLabelText('Phone number or email')).toHaveAttribute(
+      'autocomplete',
+      'username',
+    );
+    expect(screen.getByLabelText('Password')).toHaveAttribute(
+      'autocomplete',
+      'new-password',
+    );
+  });
 });

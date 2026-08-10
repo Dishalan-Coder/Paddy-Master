@@ -18,6 +18,8 @@ import { formatDistrict } from '../utils/formatters';
 export default function WeatherPricesPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const isFarmer = user?.role === 'farmer';
+  const isBuyer = user?.role === 'buyer';
   const [district, setDistrict] = useState(user?.district || 'Anuradhapura');
   const [priceUnitKg, setPriceUnitKg] = useState(MARKET_PRICE_UNITS[0]);
   const [chatReceiverId, setChatReceiverId] = useState('');
@@ -26,8 +28,11 @@ export default function WeatherPricesPage() {
     loading: weatherLoading,
     error: weatherError,
   } = useFetch(
-    () => weatherService.getWeather(district.toLowerCase()),
-    [district],
+    () =>
+      isFarmer
+        ? weatherService.getWeather(district.toLowerCase())
+        : Promise.resolve(null),
+    [district, isFarmer],
   );
   const {
     data: prices,
@@ -38,7 +43,7 @@ export default function WeatherPricesPage() {
     () => priceService.getPrices({ price_unit_kg: priceUnitKg }),
     [priceUnitKg],
   );
-  if (weatherLoading || pricesLoading) return <Loader />;
+  if ((isFarmer && weatherLoading) || pricesLoading) return <Loader />;
   const chatConversationId = chatReceiverId
     ? [user?.id, chatReceiverId].filter(Boolean).sort().join('-')
     : '';
@@ -47,23 +52,31 @@ export default function WeatherPricesPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="page-kicker">{t('pages.weather_prices.kicker')}</p>
-          <h1 className="page-title">{t('pages.weather_prices.title')}</h1>
+          <h1 className="page-title">
+            {isBuyer
+              ? t('pages.weather_prices.buyer_title')
+              : t('pages.weather_prices.title')}
+          </h1>
           <p className="page-copy">
-            {t('pages.weather_prices.copy')}
+            {isBuyer
+              ? t('pages.weather_prices.buyer_copy')
+              : t('pages.weather_prices.copy')}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <select
-            className="input-field w-auto min-w-52"
-            value={district}
-            onChange={(event) => setDistrict(event.target.value)}
-          >
-            {DISTRICTS.map((item) => (
-              <option key={item} value={item}>
-                {formatDistrict(item)}
-              </option>
-            ))}
-          </select>
+          {isFarmer && (
+            <select
+              className="input-field w-auto min-w-52"
+              value={district}
+              onChange={(event) => setDistrict(event.target.value)}
+            >
+              {DISTRICTS.map((item) => (
+                <option key={item} value={item}>
+                  {formatDistrict(item)}
+                </option>
+              ))}
+            </select>
+          )}
           <select
             className="input-field w-auto min-w-32"
             value={priceUnitKg}
@@ -78,17 +91,25 @@ export default function WeatherPricesPage() {
           </select>
         </div>
       </div>
-      <ErrorAlert message={weatherError || pricesError} />
-      <div className="grid gap-6 xl:grid-cols-[0.72fr_1.28fr]">
-        <div>
-          <div className="mb-3 flex items-center gap-2">
-            <CloudSun className="h-5 w-5 text-emerald-700" />
-            <h2 className="text-lg font-black">
-              {t('pages.weather_prices.field_conditions')}
-            </h2>
+      <ErrorAlert message={(isFarmer && weatherError) || pricesError} />
+      <div
+        className={
+          isFarmer
+            ? 'grid gap-6 xl:grid-cols-[0.72fr_1.28fr]'
+            : 'mx-auto max-w-5xl'
+        }
+      >
+        {isFarmer && (
+          <div>
+            <div className="mb-3 flex items-center gap-2">
+              <CloudSun className="h-5 w-5 text-emerald-700" />
+              <h2 className="text-lg font-black">
+                {t('pages.weather_prices.field_conditions')}
+              </h2>
+            </div>
+            <WeatherCard data={weather} />
           </div>
-          <WeatherCard data={weather} />
-        </div>
+        )}
         <div className="space-y-6">
           <div className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-emerald-700" />

@@ -193,7 +193,7 @@ export default function Navbar({ onToggleSidebar, sidebarOpen }) {
                   onClick={() => {
                     setProfileOpen(false);
                     logout();
-                    navigate('/login');
+                    navigate('/login?logout=1', { replace: true });
                   }}
                   className="flex w-full items-center gap-3 px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-50"
                 >

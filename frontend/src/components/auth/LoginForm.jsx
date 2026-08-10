@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
 import { Mail, ShieldCheck, ArrowRight } from 'lucide-react';
 import Button from '../common/Button';
@@ -94,6 +94,8 @@ export default function LoginForm() {
   const { t } = useTranslation();
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const suppressAutofill = searchParams.get('logout') === '1';
   const [form, setForm] = useState({ login_id: '', password: '' });
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
@@ -105,8 +107,12 @@ export default function LoginForm() {
 
   const change = (event) => {
     const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
-    setErrors((current) => ({ ...current, [name]: '' }));
+    const fieldName =
+      name === 'logout_password'
+          ? 'password'
+          : name;
+    setForm((current) => ({ ...current, [fieldName]: value }));
+    setErrors((current) => ({ ...current, [fieldName]: '' }));
     setError('');
   };
 
@@ -190,7 +196,12 @@ export default function LoginForm() {
       <div className="lf-enter lf-enter-2 overflow-hidden rounded-[1.6rem] border border-slate-200 bg-white/90 shadow-xl shadow-slate-200/40 backdrop-blur-sm transition-shadow duration-300 hover:shadow-2xl hover:shadow-emerald-200/40">
         <div className="p-7 pb-0 sm:p-8 sm:pb-0">
           <ErrorAlert message={error} onDismiss={() => setError('')} />
-          <form onSubmit={submit} className="space-y-5" noValidate>
+          <form
+            onSubmit={submit}
+            className="space-y-5"
+            autoComplete="on"
+            noValidate
+          >
             <div className="lf-enter lf-enter-3">
               <label htmlFor="login_id" className="label">
                 {t('phone_or_email')}
@@ -229,13 +240,16 @@ export default function LoginForm() {
 
             <div className="lf-enter lf-enter-4">
               <PasswordField
-                id="login_password"
-                name="password"
+                id={suppressAutofill ? 'logout_login_password' : 'login_password'}
+                name={suppressAutofill ? 'logout_password' : 'password'}
                 label={t('password')}
                 value={form.password}
                 onChange={change}
                 error={errors.password}
-                autoComplete="current-password"
+                autoComplete={
+                  suppressAutofill ? 'new-password' : 'current-password'
+                }
+                ignorePasswordManagers={suppressAutofill}
                 onFocus={() => setFocused('password')}
                 onBlur={() => setFocused('')}
               />

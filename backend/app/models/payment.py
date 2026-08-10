@@ -45,6 +45,7 @@ class PaymentRequest(BaseModel):
 
 class SubscriptionCheckoutRequest(BaseModel):
     plan: Optional[SubscriptionPlan] = None
+    return_path: Optional[str] = Field(default=None, max_length=300)
 
 
 class StripeRedirectResponse(BaseModel):

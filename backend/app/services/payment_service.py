@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pymongo import ReturnDocument
 
@@ -68,15 +69,62 @@ def _public_url(path: str) -> str:
     return f"{base_url}{path}"
 
 
-def _success_url() -> str:
-    return settings.STRIPE_SUCCESS_URL.strip() or _public_url(
-        "/billing?checkout=success&session_id={CHECKOUT_SESSION_ID}"
+def _safe_return_path(path: str | None) -> str | None:
+    if not path:
+        return None
+    value = path.strip()
+    parsed = urlsplit(value)
+    if (
+        not value.startswith("/")
+        or value.startswith("//")
+        or parsed.scheme
+        or parsed.netloc
+        or value.startswith("/login")
+    ):
+        return None
+    return value
+
+
+def _checkout_return_url(
+    configured_url: str,
+    checkout_state: str,
+    return_path: str | None = None,
+) -> str:
+    base_url = configured_url.strip() or _public_url("/billing")
+    parsed = urlsplit(base_url)
+    query = dict(parse_qsl(parsed.query, keep_blank_values=True))
+    query["checkout"] = checkout_state
+    if checkout_state == "success":
+        query["session_id"] = "{CHECKOUT_SESSION_ID}"
+
+    safe_return_path = _safe_return_path(return_path)
+    if safe_return_path:
+        query["return_to"] = safe_return_path
+
+    return urlunsplit(
+        (
+            parsed.scheme,
+            parsed.netloc,
+            parsed.path or "/billing",
+            urlencode(query, doseq=True, safe="/{}:"),
+            parsed.fragment,
+        )
     )
 
 
-def _cancel_url() -> str:
-    return settings.STRIPE_CANCEL_URL.strip() or _public_url(
-        "/billing?checkout=cancelled"
+def _success_url(return_path: str | None = None) -> str:
+    return _checkout_return_url(
+        settings.STRIPE_SUCCESS_URL,
+        "success",
+        return_path,
+    )
+
+
+def _cancel_url(return_path: str | None = None) -> str:
+    return _checkout_return_url(
+        settings.STRIPE_CANCEL_URL,
+        "cancelled",
+        return_path,
     )
 
 
@@ -333,6 +381,7 @@ async def create_subscription_checkout(
     plan, plan_settings = _resolve_plan(user, data.plan)
     customer_id = user.get("stripe_customer_id")
     user_id = str(user["_id"])
+    return_path = _safe_return_path(data.return_path)
     now = datetime.now(timezone.utc)
 
     try:
@@ -358,8 +407,8 @@ async def create_subscription_checkout(
             customer=customer_id,
             client_reference_id=user_id,
             line_items=[{"price": plan_settings["price_id"], "quantity": 1}],
-            success_url=_success_url(),
-            cancel_url=_cancel_url(),
+            success_url=_success_url(return_path),
+            cancel_url=_cancel_url(return_path),
             allow_promotion_codes=True,
             metadata={"user_id": user_id, "plan": plan.value},
             subscription_data={"metadata": {"user_id": user_id, "plan": plan.value}},

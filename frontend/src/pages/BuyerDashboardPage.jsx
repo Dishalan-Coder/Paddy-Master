@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
   BadgeCheck,
-  CloudSun,
+  DollarSign,
   PackageCheck,
   ShoppingBag,
   WalletCards,
@@ -114,12 +114,12 @@ export default function BuyerDashboardPage() {
           to="/prices-weather"
           className="group rounded-[1.5rem] bg-emerald-700 p-6 text-white"
         >
-          <CloudSun className="h-6 w-6 text-lime-300" />
+          <DollarSign className="h-6 w-6 text-lime-300" />
           <p className="mt-5 text-lg font-black">
-            {t('dashboard_pages.prices_weather')}
+            {t('market_prices')}
           </p>
           <p className="mt-2 text-sm text-emerald-100">
-            {t('dashboard_pages.prices_weather_copy')}
+            {t('dashboard_pages.buyer_market_prices_copy')}
           </p>
           <span className="mt-4 inline-flex items-center gap-1 text-sm font-black">
             {t('dashboard_pages.open_insights')}{' '}

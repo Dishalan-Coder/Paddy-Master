@@ -251,6 +251,57 @@ async def test_subscription_checkout_requires_stripe_configuration(
 
 
 @pytest.mark.asyncio
+async def test_subscription_checkout_builds_success_url_with_return_path(
+    fake_database, monkeypatch
+):
+    _user_id, token = farmer_token(
+        fake_database,
+        stripe_customer_id="cus_farmer_123",
+    )
+    captured = {}
+
+    class FakeStripe:
+        class checkout:
+            class Session:
+                @staticmethod
+                def create(**kwargs):
+                    captured.update(kwargs)
+                    return SimpleNamespace(
+                        id="cs_farmer_123",
+                        url="https://checkout.stripe.test/session",
+                    )
+
+    monkeypatch.setattr(payment_service, "_stripe_client", lambda: FakeStripe)
+    monkeypatch.setattr(
+        payment_service.settings, "STRIPE_FARMER_PRICE_ID", "price_farmer_pro"
+    )
+    monkeypatch.setattr(
+        payment_service.settings,
+        "STRIPE_SUCCESS_URL",
+        "http://localhost:5173/billing?checkout",
+    )
+    monkeypatch.setattr(
+        payment_service.settings,
+        "STRIPE_CANCEL_URL",
+        "http://localhost:5173/billing?checkout",
+    )
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.post(
+            "/api/v1/payments/subscription/checkout",
+            json={"plan": "farmer_pro", "return_path": "/marketplace?search=samba"},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 200
+    assert "checkout=success" in captured["success_url"]
+    assert "session_id={CHECKOUT_SESSION_ID}" in captured["success_url"]
+    assert "return_to=/marketplace%3Fsearch%3Dsamba" in captured["success_url"]
+    assert "checkout=cancelled" in captured["cancel_url"]
+
+
+@pytest.mark.asyncio
 async def test_checkout_return_syncs_farmer_subscription_and_unlocks_features(
     fake_database, monkeypatch
 ):

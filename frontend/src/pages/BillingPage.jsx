@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   BadgeCheck,
   CalendarClock,
@@ -18,6 +18,19 @@ import { formatDate, formatOrderStatus } from '../utils/formatters';
 import { getApiErrorMessage } from '../utils/forms';
 
 const ACTIVE_STATUSES = new Set(['active', 'trialing']);
+
+const safeReturnPath = (path) => {
+  if (
+    !path ||
+    !path.startsWith('/') ||
+    path.startsWith('//') ||
+    path.startsWith('/login') ||
+    path.startsWith('/billing')
+  ) {
+    return '/dashboard';
+  }
+  return path;
+};
 
 const PLANS = {
   farmer: {
@@ -47,6 +60,8 @@ const PLANS = {
 export default function BillingPage() {
   const { t } = useTranslation();
   const { user, refreshProfile } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [subscription, setSubscription] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -57,6 +72,9 @@ export default function BillingPage() {
   const checkoutState = searchParams.get('checkout');
   const checkoutSessionId = searchParams.get('session_id');
   const requiredAccess = searchParams.get('required');
+  const returnPath = safeReturnPath(
+    searchParams.get('return_to') || location.state?.from,
+  );
   const isActive = ACTIVE_STATUSES.has(subscription?.status);
   const isFarmer = user?.role === 'farmer';
 
@@ -82,6 +100,9 @@ export default function BillingPage() {
       );
       setSubscription(data);
       await refreshProfile();
+      if (checkoutState === 'success' && data.active) {
+        navigate(returnPath, { replace: true });
+      }
     } catch (requestError) {
       setError(
         getApiErrorMessage(
@@ -96,7 +117,7 @@ export default function BillingPage() {
 
   useEffect(() => {
     loadSubscription();
-  }, [checkoutState, checkoutSessionId]);
+  }, [checkoutState, checkoutSessionId, returnPath]);
 
   const startCheckout = async () => {
     setAction('checkout');
@@ -104,6 +125,7 @@ export default function BillingPage() {
     try {
       const session = await paymentService.createSubscriptionCheckout({
         plan: plan.value,
+        return_path: returnPath,
       });
       window.location.assign(session.url);
     } catch (requestError) {
