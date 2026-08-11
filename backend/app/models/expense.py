@@ -14,12 +14,21 @@ class ExpenseCategory(str, Enum):
     IRRIGATION = "irrigation"
     EQUIPMENT = "equipment"
     TRANSPORT = "transport"
+    HARVEST_SALES = "harvest_sales"
+    SUBSIDY = "subsidy"
+    OTHER_INCOME = "other_income"
     OTHER = "other"
+
+
+class TransactionType(str, Enum):
+    EXPENSE = "expense"
+    INCOME = "income"
 
 
 class ExpenseCreate(BaseModel):
     crop_id: Optional[str] = None
     farm_id: Optional[str] = None
+    transaction_type: TransactionType = TransactionType.EXPENSE
     category: ExpenseCategory
     amount: float = Field(..., gt=0)
     description: str = Field(..., min_length=1, max_length=200)
@@ -47,6 +56,7 @@ class ExpenseOut(BaseModel):
     crop_id: Optional[str] = None
     farm_id: Optional[str] = None
     farmer_id: str
+    transaction_type: TransactionType = TransactionType.EXPENSE
     category: ExpenseCategory
     amount: float
     description: str

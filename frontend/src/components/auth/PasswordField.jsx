@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { Eye, EyeOff, LockKeyhole } from 'lucide-react';
@@ -12,12 +12,14 @@ export default function PasswordField({
   error,
   autoComplete,
   ignorePasswordManagers = false,
+  preventAutofill = false,
   describedBy,
   onFocus,
   onBlur,
 }) {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
+  const [canEdit, setCanEdit] = useState(!preventAutofill);
   const errorId = `${id}-error`;
   const Icon = visible ? EyeOff : Eye;
   const action = visible
@@ -26,6 +28,10 @@ export default function PasswordField({
   const ariaDescribedBy = [error ? errorId : null, describedBy]
     .filter(Boolean)
     .join(' ');
+
+  useEffect(() => {
+    setCanEdit(!preventAutofill);
+  }, [preventAutofill]);
 
   return (
     <div>
@@ -40,7 +46,11 @@ export default function PasswordField({
           type={visible ? 'text' : 'password'}
           value={value}
           onChange={onChange}
-          onFocus={onFocus}
+          readOnly={!canEdit}
+          onFocus={(event) => {
+            setCanEdit(true);
+            onFocus?.(event);
+          }}
           onBlur={onBlur}
           className={clsx(
             'input-field pl-11 pr-12',

@@ -13,6 +13,12 @@ const AdminLayout = lazyWithRetry(() => import('../layouts/AdminLayout'));
 const LandingPage = lazyWithRetry(() => import('../pages/LandingPage'));
 const LoginPage = lazyWithRetry(() => import('../pages/LoginPage'));
 const RegisterPage = lazyWithRetry(() => import('../pages/RegisterPage'));
+const ForgotPasswordPage = lazyWithRetry(() =>
+  import('../pages/ForgotPasswordPage'),
+);
+const GoogleCallbackPage = lazyWithRetry(() =>
+  import('../pages/GoogleCallbackPage'),
+);
 const DashboardPage = lazyWithRetry(() => import('../pages/DashboardPage'));
 const FarmsPage = lazyWithRetry(() => import('../pages/FarmsPage'));
 const AddFarmPage = lazyWithRetry(() => import('../pages/AddFarmPage'));
@@ -80,6 +86,22 @@ export default function AppRoutes() {
           element={
             <AuthLayout>
               <RegisterPage />
+            </AuthLayout>
+          }
+        />
+        <Route
+          path="/forgot-password"
+          element={
+            <AuthLayout>
+              <ForgotPasswordPage />
+            </AuthLayout>
+          }
+        />
+        <Route
+          path="/auth/google/callback"
+          element={
+            <AuthLayout>
+              <GoogleCallbackPage />
             </AuthLayout>
           }
         />

@@ -138,6 +138,7 @@
     "no_trend": "No trend.",
     "not_reported": "Not reported",
     "not_set": "Not set",
+    "or": "or",
     "open_dashboard": "Open dashboard",
     "overdue": "Overdue",
     "page_not_found": "Page not found.",
@@ -189,7 +190,30 @@
     "register_badge": "Role-based registration",
     "registration_failed": "Registration failed",
     "register_subtitle": "Choose how you will use the paddy management and marketplace system.",
-    "terms_suffix": "and understand that payment integrations must be configured for production."
+    "terms_suffix": "and understand that payment integrations must be configured for production.",
+    "password_reset_badge": "Email verification",
+    "password_reset_title": "Reset your password",
+    "password_reset_subtitle": "Enter your account email, verify the code we send, then choose a new password.",
+    "password_reset_code_sent": "If an account exists for that email, a verification code has been sent.",
+    "password_reset_verified": "Email verified. You can now set a new password.",
+    "password_reset_complete": "Password reset successfully. You can now log in.",
+    "password_reset_request_failed": "Could not send the verification code.",
+    "password_reset_verify_failed": "Could not verify that code.",
+    "password_reset_confirm_failed": "Could not reset the password.",
+    "send_verification_code": "Send verification code",
+    "verification_code": "Verification code",
+    "verify_email": "Verify email",
+    "resend_code": "Resend code",
+    "new_password": "New password",
+    "confirm_new_password": "Confirm new password",
+    "reset_password": "Reset password",
+    "back_to_login": "Back to login",
+    "sign_in_with_google": "Sign in with Google",
+    "google_sign_in_failed": "Could not sign in with Google.",
+    "google_sign_in_unconfigured": "Google sign-in is not configured",
+    "google_callback_title": "Completing Google sign-in",
+    "google_callback_subtitle": "Please wait while we securely finish your login.",
+    "google_callback_invalid": "Google did not return the required login details."
   },
   "auth_layout": {
     "back_home": "Home",
@@ -356,14 +380,27 @@
     },
     "expenses": {
       "kicker": "Cost control",
-      "title": "Expenses",
-      "copy": "Record crop and general farm costs, then compare spending against delivered-order earnings.",
+      "title": "Expenses & profit",
+      "copy": "Record crop costs and direct income, then compare spending against delivered-order earnings.",
       "all_expenses": "All expenses",
+      "all_records": "All financial records",
+      "add_record": "Add financial record",
       "add_expense": "Add expense",
-      "form_copy": "Use crop-specific expenses when you want recommendations and profit views to stay precise.",
-      "none": "No expenses recorded yet.",
+      "add_income": "Add income",
+      "form_copy": "Use crop-specific records when you want recommendations and profit views to stay precise.",
+      "none": "No financial records yet.",
       "spent": "Spent",
-      "earned": "Earned"
+      "earned": "Earned",
+      "income": "Income",
+      "expense": "Expense",
+      "type": "Type",
+      "record_type": "Record type",
+      "manual_income": "Manual income",
+      "order_earnings": "Order earnings",
+      "monthly_summary": "Month-wise summary",
+      "yearly_summary": "Year-wise summary",
+      "period": "Period",
+      "no_summary": "No summary data yet."
     },
     "marketplace": {
       "badge": "Direct paddy marketplace",
@@ -561,7 +598,7 @@
     "create_farm": "Create farm",
     "create_farm_failed": "Could not create the farm.",
     "create_crop_failed": "Could not create the crop.",
-    "add_expense_failed": "Could not add the expense."
+    "add_expense_failed": "Could not add the financial record."
   },
   "product": {
     "not_found": "Product not found",
@@ -772,6 +809,7 @@
     "login_id_required": "Phone number or email is required.",
     "login_id_invalid": "Enter a valid email address or 10-digit phone number starting with 07.",
     "email_invalid": "Enter a valid email address.",
+    "verification_code_invalid": "Enter the 6-digit verification code.",
     "district_invalid": "Select a valid district.",
     "confirm_password": "Confirm your password.",
     "passwords_match": "Passwords do not match.",
@@ -858,6 +896,9 @@
     "irrigation": "Irrigation",
     "equipment": "Equipment",
     "transport": "Transport",
+    "harvest_sales": "Harvest sales",
+    "subsidy": "Subsidy",
+    "other_income": "Other income",
     "other": "Other"
   },
   "statuses": {
@@ -988,6 +1029,8 @@
     "internal_server_error": "Internal server error.",
     "invalid_credentials": "Invalid credentials.",
     "invalid_expired_token": "Invalid or expired token.",
+    "invalid_google_credential": "Invalid Google credential.",
+    "invalid_verification_code": "Invalid or expired verification code.",
     "invalid_identifier": "Invalid identifier.",
     "invalid_order_identifier": "Invalid order identifier.",
     "invalid_order_status": "Invalid order status.",
@@ -1034,6 +1077,11 @@
     "subscription_plan_role": "This subscription plan is not available for your role.",
     "subscription_role_only": "Subscriptions are available for farmers and buyers only.",
     "unsupported_image_type": "Unsupported image type: {{type}}",
-    "user_not_found": "User not found."
+    "user_not_found": "User not found.",
+    "google_not_configured": "Google Sign-In is not configured.",
+    "google_account_not_registered": "Google account is not registered.",
+    "google_email_unverified": "Google email is not verified.",
+    "verification_email_failed": "Could not send verification email.",
+    "verify_email_first": "Verify your email before resetting the password."
   }
 }

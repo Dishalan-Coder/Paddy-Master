@@ -70,21 +70,21 @@ const signalCards = [
     value: 'Rs. 118/kg',
     detailKey: 'landing.signals.market_detail',
     icon: TrendingUp,
-    className: 'border-emerald-300/20 bg-emerald-500/10 text-emerald-100',
+    className: 'border-emerald-200 bg-emerald-50 text-emerald-900',
   },
   {
     labelKey: 'landing.signals.field_alert',
     valueKey: 'landing.signals.field_value',
     detailKey: 'landing.signals.field_detail',
     icon: BellRing,
-    className: 'border-amber-300/20 bg-amber-400/10 text-amber-100',
+    className: 'border-amber-200 bg-amber-50 text-amber-900',
   },
   {
     labelKey: 'landing.signals.open_order',
     value: '2,400 kg',
     detailKey: 'landing.signals.open_order_detail',
     icon: PackageCheck,
-    className: 'border-sky-300/20 bg-sky-400/10 text-sky-100',
+    className: 'border-sky-200 bg-sky-50 text-sky-900',
   },
 ];
 
@@ -150,41 +150,6 @@ const orderPipeline = [
   ['landing.analytics.delivered', '58%', 'bg-amber-500'],
 ];
 
-// Crop-blade config for the signature waving-field divider between the dark hero and the
-// white content below. Kept local so this page has no cross-file dependency; if the same
-// motif is reused elsewhere (e.g. LoginForm/RegisterForm), consider lifting it into a
-// shared components/common/CropField.jsx.
-const CROP_BLADES = [
-  { x: 2, h: 34, tilt: -6, sway: 8, dur: 3.4, delay: 0.0, color: '#34d399', row: 'front' },
-  { x: 5.5, h: 24, tilt: 4, sway: 6, dur: 3.0, delay: 0.15, color: '#6ee7b7', row: 'back' },
-  { x: 9, h: 38, tilt: -3, sway: 9, dur: 3.6, delay: 0.3, color: '#10b981', row: 'front' },
-  { x: 12.5, h: 22, tilt: 6, sway: 5, dur: 2.8, delay: 0.45, color: '#a7f3d0', row: 'back' },
-  { x: 16, h: 36, tilt: -5, sway: 8, dur: 3.3, delay: 0.6, color: '#34d399', row: 'front' },
-  { x: 19.5, h: 26, tilt: 3, sway: 6, dur: 3.1, delay: 0.75, color: '#6ee7b7', row: 'back' },
-  { x: 23, h: 40, tilt: -4, sway: 9, dur: 3.5, delay: 0.9, color: '#059669', row: 'front' },
-  { x: 26.5, h: 23, tilt: 5, sway: 5, dur: 2.9, delay: 1.05, color: '#a7f3d0', row: 'back' },
-  { x: 30, h: 33, tilt: -6, sway: 8, dur: 3.2, delay: 1.2, color: '#34d399', row: 'front' },
-  { x: 33.5, h: 27, tilt: 4, sway: 6, dur: 3.0, delay: 1.35, color: '#6ee7b7', row: 'back' },
-  { x: 37, h: 41, tilt: -3, sway: 9, dur: 3.6, delay: 1.5, color: '#10b981', row: 'front' },
-  { x: 40.5, h: 22, tilt: 6, sway: 5, dur: 2.8, delay: 1.65, color: '#a7f3d0', row: 'back' },
-  { x: 44, h: 35, tilt: -5, sway: 8, dur: 3.4, delay: 1.8, color: '#34d399', row: 'front' },
-  { x: 47.5, h: 25, tilt: 3, sway: 6, dur: 3.1, delay: 1.95, color: '#6ee7b7', row: 'back' },
-  { x: 51, h: 39, tilt: -4, sway: 9, dur: 3.5, delay: 2.1, color: '#059669', row: 'front' },
-  { x: 54.5, h: 23, tilt: 5, sway: 5, dur: 2.9, delay: 2.25, color: '#a7f3d0', row: 'back' },
-  { x: 58, h: 34, tilt: -6, sway: 8, dur: 3.3, delay: 2.4, color: '#34d399', row: 'front' },
-  { x: 61.5, h: 27, tilt: 4, sway: 6, dur: 3.0, delay: 2.55, color: '#6ee7b7', row: 'back' },
-  { x: 65, h: 40, tilt: -3, sway: 9, dur: 3.6, delay: 2.7, color: '#10b981', row: 'front' },
-  { x: 68.5, h: 22, tilt: 6, sway: 5, dur: 2.8, delay: 2.85, color: '#a7f3d0', row: 'back' },
-  { x: 72, h: 35, tilt: -5, sway: 8, dur: 3.2, delay: 3.0, color: '#34d399', row: 'front' },
-  { x: 75.5, h: 26, tilt: 3, sway: 6, dur: 3.0, delay: 3.15, color: '#6ee7b7', row: 'back' },
-  { x: 79, h: 40, tilt: -4, sway: 9, dur: 3.5, delay: 3.3, color: '#059669', row: 'front' },
-  { x: 82.5, h: 23, tilt: 5, sway: 5, dur: 2.9, delay: 3.45, color: '#a7f3d0', row: 'back' },
-  { x: 86, h: 34, tilt: -6, sway: 8, dur: 3.4, delay: 3.6, color: '#34d399', row: 'front' },
-  { x: 89.5, h: 27, tilt: 4, sway: 6, dur: 3.0, delay: 3.75, color: '#6ee7b7', row: 'back' },
-  { x: 93, h: 39, tilt: -3, sway: 9, dur: 3.6, delay: 3.9, color: '#10b981', row: 'front' },
-  { x: 96.5, h: 22, tilt: 6, sway: 5, dur: 2.8, delay: 4.05, color: '#a7f3d0', row: 'back' },
-];
-
 // Scroll-reveal wrapper: fades + slides an element up the first time it enters the
 // viewport, then leaves it alone. Self-contained (own IntersectionObserver) so it can
 // wrap anything without lifting state.
@@ -243,46 +208,11 @@ function ProgressBar({ width, color, delay = 0 }) {
   }, []);
 
   return (
-    <div ref={ref} className="mt-1 h-2 overflow-hidden rounded-full bg-white/10">
+    <div ref={ref} className="mt-1 h-2 overflow-hidden rounded-full bg-slate-200/80">
       <div
         className={clsx('h-2 rounded-full transition-[width] duration-[1100ms] ease-out', color)}
         style={{ width: visible ? width : '0%', transitionDelay: `${delay}ms` }}
       />
-    </div>
-  );
-}
-
-function CropDivider() {
-  return (
-    <div className="lp-field relative h-24 w-full overflow-hidden bg-slate-950 sm:h-28" aria-hidden="true">
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950 via-slate-950/40 to-[#f7f9f5]" />
-      <svg
-        viewBox="0 0 100 44"
-        preserveAspectRatio="none"
-        className="absolute inset-x-0 bottom-0 h-full w-full"
-      >
-        {CROP_BLADES.map((b, i) => (
-          <g
-            key={i}
-            className="lp-blade"
-            style={{
-              transformOrigin: `${b.x}px 44px`,
-              animationDuration: `${b.dur}s`,
-              animationDelay: `${b.delay}s`,
-              '--sway': `${b.sway}deg`,
-              opacity: b.row === 'back' ? 0.45 : 0.85,
-            }}
-          >
-            <path
-              d={`M ${b.x} 44 Q ${b.x + b.tilt * 0.3} ${44 - b.h * 0.55} ${b.x + b.tilt * 0.5} ${44 - b.h}`}
-              stroke={b.color}
-              strokeWidth={b.row === 'front' ? 0.9 : 0.65}
-              strokeLinecap="round"
-              fill="none"
-            />
-          </g>
-        ))}
-      </svg>
     </div>
   );
 }
@@ -311,22 +241,22 @@ function SignalCard({ signal, t, delay }) {
 function HeroDashboardPreview({ className = '', t }) {
   return (
     <div
-      className={`lp-enter lp-enter-preview w-full max-w-[calc(100vw-2.5rem)] rounded-lg border border-white/10 bg-white/[0.08] p-4 shadow-2xl shadow-black/20 backdrop-blur-xl transition-transform duration-500 hover:-translate-y-1 sm:max-w-full ${className}`}
+      className={`lp-enter lp-enter-preview w-full max-w-[calc(100vw-2.5rem)] rounded-lg border border-emerald-100 bg-white p-4 shadow-2xl shadow-emerald-950/10 transition-transform duration-500 hover:-translate-y-1 sm:max-w-full ${className}`}
     >
-      <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-2 break-words text-xs font-bold uppercase tracking-normal text-emerald-200">
+          <p className="inline-flex items-center gap-2 break-words text-xs font-bold uppercase tracking-normal text-emerald-700">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75 [animation-duration:2s]" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-300" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
             </span>
             {t('landing.operations_command')}
           </p>
-          <p className="mt-1 break-words text-lg font-black text-white">
+          <p className="mt-1 break-words text-lg font-black text-slate-950">
             {t('landing.today_network')}
           </p>
         </div>
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-emerald-300 text-slate-950">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-emerald-700 text-white">
           <Sprout className="h-5 w-5" />
         </div>
       </div>
@@ -338,17 +268,17 @@ function HeroDashboardPreview({ className = '', t }) {
       </div>
 
       <div className="mt-4 grid gap-3 md:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-lg border border-white/10 bg-slate-950/60 p-4">
+        <div className="rounded-lg border border-slate-200 bg-[#f5f7f2] p-4">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-black text-white">
+            <p className="text-sm font-black text-slate-950">
               {t('landing.regional_demand')}
             </p>
-            <MapPin className="h-4 w-4 text-sky-200" />
+            <MapPin className="h-4 w-4 text-emerald-700" />
           </div>
           <div className="mt-4 space-y-3">
             {regionalDemand.map(([regionKey, statusKey, width, color], i) => (
               <div key={regionKey}>
-                <div className="flex items-center justify-between gap-3 text-xs text-slate-300">
+                <div className="flex items-center justify-between gap-3 text-xs font-semibold text-slate-600">
                   <span className="min-w-0 break-words">{t(regionKey)}</span>
                   <span className="shrink-0">{t(statusKey)}</span>
                 </div>
@@ -358,8 +288,8 @@ function HeroDashboardPreview({ className = '', t }) {
           </div>
         </div>
 
-        <div className="rounded-lg border border-white/10 bg-white/[0.06] p-4">
-          <p className="text-sm font-black text-white">
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <p className="text-sm font-black text-slate-950">
             {t('landing.crop_portfolio')}
           </p>
           <div className="mt-4 grid grid-cols-3 gap-2">
@@ -371,16 +301,16 @@ function HeroDashboardPreview({ className = '', t }) {
               <Reveal
                 key={labelKey}
                 delay={i * 90}
-                className="rounded-md border border-white/10 bg-slate-950/40 px-3 py-4 text-center"
+                className="rounded-md border border-emerald-100 bg-emerald-50/70 px-3 py-4 text-center"
               >
-                <p className="text-xl font-black text-white">{value}</p>
-                <p className="mt-1 break-words text-[11px] font-semibold leading-4 text-slate-400">
+                <p className="text-xl font-black text-emerald-900">{value}</p>
+                <p className="mt-1 break-words text-[11px] font-semibold leading-4 text-slate-500">
                   {t(labelKey)}
                 </p>
               </Reveal>
             ))}
           </div>
-          <div className="mt-4 rounded-md bg-white p-3 text-slate-900 transition-transform duration-300 hover:-translate-y-0.5">
+          <div className="mt-4 rounded-md border border-slate-200 bg-slate-50 p-3 text-slate-900 transition-transform duration-300 hover:-translate-y-0.5">
             <div className="flex items-center gap-3">
               <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-700" />
               <div className="min-w-0">
@@ -403,8 +333,8 @@ export default function LandingPage() {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#f7f9f5] text-slate-900">
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
+    <div className="min-h-screen overflow-x-hidden bg-[#f5f7f2] text-slate-900">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[#f5f7f2]/95 backdrop-blur-xl">
         <div className="mx-auto flex w-screen max-w-full items-center justify-between gap-3 px-4 py-4 sm:max-w-7xl sm:px-5 lg:px-8">
           <Link
             to="/"
@@ -413,20 +343,6 @@ export default function LandingPage() {
             <BrandLogo size="xs" showWordmark={false} className="sm:hidden" />
             <BrandLogo size="sm" className="hidden sm:inline-flex" />
           </Link>
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-slate-600 md:flex">
-            <a href="#platform" className="relative transition-colors hover:text-emerald-700 after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-0 after:bg-emerald-700 after:transition-all after:duration-300 hover:after:w-full">
-              {t('landing.nav_platform')}
-            </a>
-            <a href="#roles" className="relative transition-colors hover:text-emerald-700 after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-0 after:bg-emerald-700 after:transition-all after:duration-300 hover:after:w-full">
-              {t('landing.nav_roles')}
-            </a>
-            <a href="#workflow" className="relative transition-colors hover:text-emerald-700 after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-0 after:bg-emerald-700 after:transition-all after:duration-300 hover:after:w-full">
-              {t('landing.nav_workflow')}
-            </a>
-            <a href="#deployment" className="relative transition-colors hover:text-emerald-700 after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-0 after:bg-emerald-700 after:transition-all after:duration-300 hover:after:w-full">
-              {t('landing.nav_deployment')}
-            </a>
-          </nav>
           <div className="flex shrink-0 items-center gap-2">
             <LanguageToggle compact />
             <Link
@@ -447,44 +363,39 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section className="relative isolate overflow-hidden bg-slate-950 text-white">
+        <section className="relative isolate overflow-hidden border-b border-emerald-100 bg-[#f5f7f2] text-slate-900">
           <img
             src="/paddy-brand-mark.png"
             alt=""
             aria-hidden="true"
-            className="absolute right-[-5rem] top-8 h-[28rem] w-[28rem] object-contain opacity-[0.05] lg:right-[max(2rem,calc((100vw-80rem)/2))]"
+            className="absolute right-[-5rem] top-8 h-[28rem] w-[28rem] object-contain opacity-[0.04] lg:right-[max(2rem,calc((100vw-80rem)/2))]"
           />
-          {/* Quiet drifting glow behind the hero content */}
-          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            <div className="lp-blob lp-blob-a absolute -left-24 top-10 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
-            <div className="lp-blob lp-blob-b absolute right-10 top-1/3 h-64 w-64 rounded-full bg-lime-400/10 blur-3xl" />
-          </div>
 
           <div className="relative z-10 mx-auto grid min-h-[calc(100svh-73px)] w-full max-w-7xl items-center gap-10 px-5 py-16 lg:px-8 lg:py-20 xl:grid-cols-[minmax(0,1fr)_minmax(34rem,1fr)] xl:gap-14 xl:py-24">
             <div className="min-w-0 max-w-[calc(100vw-2.5rem)] sm:max-w-2xl xl:max-w-none">
-              <div className="lp-enter lp-enter-1 mb-6 inline-flex max-w-full items-start gap-2 rounded-lg border border-emerald-300/25 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-normal text-emerald-100">
+              <div className="lp-enter lp-enter-1 mb-6 inline-flex max-w-full items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold uppercase tracking-normal text-emerald-800">
                 <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" />
                 <span className="min-w-0 break-words">
                   {t('landing.hero_badge')}
                 </span>
               </div>
-              <h1 className="lp-enter lp-enter-2 break-words font-display text-5xl font-black leading-none text-white sm:text-6xl lg:text-7xl">
+              <h1 className="lp-enter lp-enter-2 break-words font-display text-5xl font-black leading-none text-slate-950 sm:text-6xl lg:text-7xl">
                 Paddy Master
               </h1>
-              <p className="lp-enter lp-enter-3 mt-6 max-w-2xl break-words text-lg leading-8 text-slate-200">
+              <p className="lp-enter lp-enter-3 mt-6 max-w-2xl break-words text-lg leading-8 text-slate-600">
                 {t('landing.hero_copy')}
               </p>
               <div className="lp-enter lp-enter-4 mt-8 flex flex-wrap gap-3">
                 <Link
                   to="/register"
-                  className="group inline-flex min-w-0 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 py-3.5 font-bold text-slate-950 shadow-lg shadow-emerald-950/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-400 hover:shadow-emerald-500/30 active:translate-y-0 sm:px-6"
+                  className="group inline-flex min-w-0 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-5 py-3.5 font-bold text-white shadow-lg shadow-emerald-950/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-emerald-700/20 active:translate-y-0 sm:px-6"
                 >
                   {t('landing.create_account')}{' '}
                   <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
                 <Link
                   to="/login"
-                  className="inline-flex min-w-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 px-5 py-3.5 font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/15 sm:px-6"
+                  className="inline-flex min-w-0 items-center justify-center rounded-lg border border-slate-200 bg-white px-5 py-3.5 font-bold text-slate-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-200 hover:bg-emerald-50/50 sm:px-6"
                 >
                   {t('landing.open_dashboard')}
                 </Link>
@@ -494,12 +405,12 @@ export default function LandingPage() {
                 {heroMetrics.map(([value, label]) => (
                   <div
                     key={label}
-                    className="min-w-0 rounded-lg border border-white/10 bg-white/[0.07] p-4 transition-colors duration-300 hover:bg-white/[0.1]"
+                    className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition-colors duration-300 hover:border-emerald-200 hover:bg-emerald-50/40"
                   >
-                    <p className="text-2xl font-black text-emerald-200">
+                    <p className="text-2xl font-black text-emerald-700">
                       {value}
                     </p>
-                    <p className="mt-1 break-words text-xs font-semibold leading-5 text-slate-300">
+                    <p className="mt-1 break-words text-xs font-semibold leading-5 text-slate-500">
                       {t(label)}
                     </p>
                   </div>
@@ -510,9 +421,6 @@ export default function LandingPage() {
             <HeroDashboardPreview className="min-w-0 xl:justify-self-end" t={t} />
           </div>
         </section>
-
-        {/* Signature waving-field divider: bridges the dark hero into the light content below */}
-        <CropDivider />
 
         <section id="platform" className="bg-white py-20 lg:py-24">
           <div className="mx-auto max-w-7xl px-5 lg:px-8">
@@ -559,22 +467,7 @@ export default function LandingPage() {
               <p className="section-copy">
                 {t('landing.surface_copy')}
               </p>
-              <div className="mt-7 space-y-3">
-                {[
-                  'landing.surface_points.navigation',
-                  'landing.surface_points.production',
-                  'landing.surface_points.shared',
-                ].map((item, i) => (
-                  <Reveal
-                    key={item}
-                    delay={150 + i * 80}
-                    className="flex gap-3 text-sm text-slate-700"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-                    <span>{t(item)}</span>
-                  </Reveal>
-                ))}
-              </div>
+             
             </Reveal>
 
             <Reveal
@@ -681,18 +574,6 @@ export default function LandingPage() {
           from { opacity: 0; transform: translateX(24px); }
           to { opacity: 1; transform: translateX(0); }
         }
-        @keyframes lpFloatA {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(16px, 20px) scale(1.08); }
-        }
-        @keyframes lpFloatB {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(-18px, -14px) scale(1.06); }
-        }
-        @keyframes lpSway {
-          0%, 100% { transform: rotate(calc(var(--sway) * -1)); }
-          50% { transform: rotate(var(--sway)); }
-        }
         @keyframes lpPulseSoft {
           0%, 100% { transform: scale(1); opacity: 1; }
           50% { transform: scale(1.06); opacity: 0.85; }
@@ -721,22 +602,12 @@ export default function LandingPage() {
           transform: translateY(0);
         }
 
-        .lp-blob { animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
-        .lp-blob-a { animation-name: lpFloatA; animation-duration: 12s; }
-        .lp-blob-b { animation-name: lpFloatB; animation-duration: 14s; }
-
-        .lp-blade {
-          animation-name: lpSway;
-          animation-timing-function: ease-in-out;
-          animation-iteration-count: infinite;
-        }
-
         .lp-cta-icon {
           animation: lpPulseSoft 3.2s ease-in-out infinite;
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .lp-enter, .lp-reveal, .lp-blob, .lp-blade, .lp-cta-icon, [class*="animate-"] {
+          .lp-enter, .lp-reveal, .lp-cta-icon, [class*="animate-"] {
             animation: none !important;
             opacity: 1 !important;
             transform: none !important;
