@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { Mail, ShieldCheck, ArrowRight } from 'lucide-react';
 import Button from '../common/Button';
@@ -12,6 +12,7 @@ import {
 } from '../../utils/validators';
 import { getApiErrorMessage } from '../../utils/forms';
 import PasswordField from './PasswordField';
+import GoogleSignInButton from './GoogleSignInButton';
 
 // Procedurally laid-out crop blades: x position, height, tilt, color, timing.
 // Front-row blades are taller/brighter, back-row shorter/muted, so the strip has depth.
@@ -94,8 +95,16 @@ export default function LoginForm() {
   const { t } = useTranslation();
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const suppressAutofill = searchParams.get('logout') === '1';
+  const autofillSafeNames = useMemo(
+    () => {
+      const suffix = Math.random().toString(36).slice(2);
+      return {
+        loginId: `pm_login_id_${suffix}`,
+        password: `pm_login_secret_${suffix}`,
+      };
+    },
+    [],
+  );
   const [form, setForm] = useState({ login_id: '', password: '' });
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
@@ -108,7 +117,9 @@ export default function LoginForm() {
   const change = (event) => {
     const { name, value } = event.target;
     const fieldName =
-      name === 'logout_password'
+      name === autofillSafeNames.loginId
+        ? 'login_id'
+        : name === autofillSafeNames.password
           ? 'password'
           : name;
     setForm((current) => ({ ...current, [fieldName]: value }));
@@ -199,11 +210,11 @@ export default function LoginForm() {
           <form
             onSubmit={submit}
             className="space-y-5"
-            autoComplete="on"
+            autoComplete="off"
             noValidate
           >
             <div className="lf-enter lf-enter-3">
-              <label htmlFor="login_id" className="label">
+              <label htmlFor={`${autofillSafeNames.loginId}_field`} className="label">
                 {t('phone_or_email')}
               </label>
               <div className="relative">
@@ -216,8 +227,8 @@ export default function LoginForm() {
                   )}
                 />
                 <input
-                  id="login_id"
-                  name="login_id"
+                  id={`${autofillSafeNames.loginId}_field`}
+                  name={autofillSafeNames.loginId}
                   value={form.login_id}
                   onChange={change}
                   onFocus={() => setFocused('login_id')}
@@ -228,7 +239,9 @@ export default function LoginForm() {
                       'border-red-300 focus:border-red-500 focus:ring-red-100',
                   )}
                   placeholder="farmer@example.com"
-                  autoComplete="username"
+                  autoComplete="off"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
                   aria-invalid={Boolean(errors.login_id)}
                   aria-describedby={
                     errors.login_id ? 'login_id-error' : undefined
@@ -240,19 +253,26 @@ export default function LoginForm() {
 
             <div className="lf-enter lf-enter-4">
               <PasswordField
-                id={suppressAutofill ? 'logout_login_password' : 'login_password'}
-                name={suppressAutofill ? 'logout_password' : 'password'}
+                id={`${autofillSafeNames.password}_field`}
+                name={autofillSafeNames.password}
                 label={t('password')}
                 value={form.password}
                 onChange={change}
                 error={errors.password}
-                autoComplete={
-                  suppressAutofill ? 'new-password' : 'current-password'
-                }
-                ignorePasswordManagers={suppressAutofill}
+                autoComplete="off"
+                ignorePasswordManagers
+                preventAutofill
                 onFocus={() => setFocused('password')}
                 onBlur={() => setFocused('')}
               />
+              <div className="mt-2 text-right">
+                <Link
+                  to="/forgot-password"
+                  className="text-sm font-black text-emerald-700 transition hover:text-emerald-800"
+                >
+                  {t('forgot_password')}
+                </Link>
+              </div>
             </div>
 
             <div className="lf-enter lf-enter-5">
@@ -268,6 +288,17 @@ export default function LoginForm() {
               </Button>
             </div>
           </form>
+          <div className="my-5 flex items-center gap-3">
+            <span className="h-px flex-1 bg-slate-200" />
+            <span className="text-xs font-black uppercase tracking-[0.14em] text-slate-400">
+              {t('common.or')}
+            </span>
+            <span className="h-px flex-1 bg-slate-200" />
+          </div>
+          <GoogleSignInButton
+            disabled={loading}
+            onError={setError}
+          />
         </div>
 
         {/* Signature element: a row of crop blades waving under the form, as if the login is rooted in the field */}

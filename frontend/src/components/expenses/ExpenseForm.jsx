@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../common/Button';
 import ErrorAlert from '../common/ErrorAlert';
-import { EXPENSE_CATEGORIES } from '../../utils/constants';
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '../../utils/constants';
 import { fieldClass, hasErrors, toPositiveNumber } from '../../utils/forms';
 import { formatExpenseCategory } from '../../utils/formatters';
 
 const INITIAL_FORM = {
   crop_id: '',
+  transaction_type: 'expense',
   category: '',
   amount: '',
   description: '',
@@ -28,7 +29,11 @@ export default function ExpenseForm({
 
   const change = (event) => {
     const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    setForm((current) => ({
+      ...current,
+      [name]: value,
+      ...(name === 'transaction_type' ? { category: '' } : {}),
+    }));
     setErrors((current) => ({ ...current, [name]: '' }));
     setError('');
     onDismissServerError?.();
@@ -71,6 +76,7 @@ export default function ExpenseForm({
 
     await onSubmit({
       crop_id: form.crop_id || undefined,
+      transaction_type: form.transaction_type,
       category: form.category,
       amount: toPositiveNumber(form.amount),
       description: form.description.trim(),
@@ -88,6 +94,9 @@ export default function ExpenseForm({
         {errors[name]}
       </p>
     ) : null;
+
+  const isIncome = form.transaction_type === 'income';
+  const categories = isIncome ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
@@ -119,6 +128,30 @@ export default function ExpenseForm({
           </select>
         </div>
       )}
+      <div>
+        <span className="label">{t('pages.expenses.record_type')}</span>
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+          {[
+            ['expense', t('pages.expenses.expense')],
+            ['income', t('pages.expenses.income')],
+          ].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() =>
+                change({ target: { name: 'transaction_type', value } })
+              }
+              className={`rounded-lg px-3 py-2 text-sm font-black transition ${
+                form.transaction_type === value
+                  ? 'bg-white text-emerald-800 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="expense_category" className="label">
@@ -134,7 +167,7 @@ export default function ExpenseForm({
             aria-describedby={errors.category ? 'category-error' : undefined}
           >
             <option value="">{t('forms.select_category')}</option>
-            {EXPENSE_CATEGORIES.map((category) => (
+            {categories.map((category) => (
               <option key={category} value={category}>
                 {formatExpenseCategory(category)}
               </option>
@@ -200,7 +233,9 @@ export default function ExpenseForm({
         {fieldError('expense_date')}
       </div>
       <Button type="submit" loading={loading}>
-        {t('pages.expenses.add_expense')}
+        {isIncome
+          ? t('pages.expenses.add_income')
+          : t('pages.expenses.add_expense')}
       </Button>
     </form>
   );

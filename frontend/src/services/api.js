@@ -14,7 +14,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const isAuthRequest = /\/auth\/(login|register)/.test(
+    const isAuthRequest = /\/auth\/(login|register|google)/.test(
       error.config?.url || '',
     );
     if (error.response?.status === 401 && !isAuthRequest) {

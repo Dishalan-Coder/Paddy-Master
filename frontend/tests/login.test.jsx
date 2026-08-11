@@ -59,21 +59,23 @@ describe('LoginForm', () => {
     expect(password).toHaveAttribute('type', 'password');
   });
 
-  it('keeps username suggestions after logout while suppressing password fill', () => {
-    window.history.pushState({}, '', '/login?logout=1');
+  it('disables login autofill for both fields', () => {
     render(
       <BrowserRouter>
         <LoginForm />
       </BrowserRouter>,
     );
 
-    expect(screen.getByLabelText('Phone number or email')).toHaveAttribute(
-      'autocomplete',
-      'username',
-    );
-    expect(screen.getByLabelText('Password')).toHaveAttribute(
-      'autocomplete',
-      'new-password',
-    );
+    const loginId = screen.getByLabelText('Phone number or email');
+    expect(loginId).toHaveAttribute('autocomplete', 'off');
+    expect(loginId).not.toHaveAttribute('name', 'login_id');
+
+    const password = screen.getByLabelText('Password');
+    expect(password).toHaveAttribute('autocomplete', 'off');
+    expect(password).toHaveAttribute('readonly');
+    expect(password).not.toHaveAttribute('name', 'password');
+
+    fireEvent.focus(password);
+    expect(password).not.toHaveAttribute('readonly');
   });
 });

@@ -203,6 +203,17 @@ Register the backend webhook URL in Stripe as `/api/v1/payments/subscription/web
 | `WEATHER_API_KEY` | Optional OpenWeatherMap API key |
 | `OPENAI_API_KEY` | Optional OpenAI API key for AI-generated farmer advisories; rule-based advisories are used when blank |
 | `OPENAI_MODEL` | OpenAI model used when `OPENAI_API_KEY` is configured |
+| `SMTP_HOST` | Optional SMTP host for password reset verification emails; reset codes are logged when blank |
+| `SMTP_PORT` | SMTP port, usually `587` |
+| `SMTP_USERNAME` | Optional SMTP username |
+| `SMTP_PASSWORD` | Optional SMTP password |
+| `SMTP_FROM_EMAIL` | Sender email address for password reset messages |
+| `SMTP_FROM_NAME` | Sender display name |
+| `SMTP_USE_TLS` | Whether to use STARTTLS for SMTP |
+| `GOOGLE_CLIENT_ID` | Google OAuth web client ID used by the backend |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret used only by the backend authorization-code exchange |
+| `GOOGLE_REDIRECT_URI` | Google OAuth redirect URI, for example `http://localhost:5173/auth/google/callback` locally |
+| `VITE_GOOGLE_CLIENT_ID` | Optional Google web client ID for older client-side identity button setups |
 | `AWS_ACCESS_KEY_ID` | Optional S3 access key |
 | `AWS_SECRET_ACCESS_KEY` | Optional S3 secret |
 | `AWS_REGION` | S3 region |

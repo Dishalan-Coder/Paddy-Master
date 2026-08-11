@@ -35,6 +35,20 @@ class LoginRequest(BaseModel):
         return value
 
 
+class GoogleLoginRequest(BaseModel):
+    credential: str = Field(..., min_length=20)
+
+
+class GoogleCodeLoginRequest(BaseModel):
+    code: str = Field(..., min_length=10)
+    state: str = Field(..., min_length=10)
+
+
+class GoogleAuthUrlResponse(BaseModel):
+    authorization_url: str
+    state: str
+
+
 class RegisterRequest(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=100)
     phone: str = Field(...)
@@ -86,3 +100,32 @@ class TokenResponse(BaseModel):
     full_name: str
     email: str
     district: Optional[str] = None
+
+
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return str(value).lower()
+
+
+class PasswordResetVerifyRequest(PasswordResetRequest):
+    code: str = Field(..., pattern=r"^\d{6}$")
+
+
+class PasswordResetConfirmRequest(PasswordResetVerifyRequest):
+    new_password: str = Field(...)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_password_strength(cls, value: str) -> str:
+        error = get_password_validation_error(value)
+        if error:
+            raise ValueError(error)
+        return value
+
+
+class MessageResponse(BaseModel):
+    message: str

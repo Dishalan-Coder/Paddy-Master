@@ -20,6 +20,11 @@ export const EXPENSE_CATEGORIES = [
   'transport',
   'other',
 ];
+export const INCOME_CATEGORIES = [
+  'harvest_sales',
+  'subsidy',
+  'other_income',
+];
 export const PADDY_VARIETIES = [
   'Nadu',
   'Samba',

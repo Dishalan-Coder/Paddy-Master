@@ -27,6 +27,9 @@ export default function ExpenseList({ expenses, loading }) {
               {t('common.category')}
             </th>
             <th className="pb-3 font-semibold text-slate-600">
+              {t('pages.expenses.type')}
+            </th>
+            <th className="pb-3 font-semibold text-slate-600">
               {t('description')}
             </th>
             <th className="pb-3 text-right font-semibold text-slate-600">
@@ -35,22 +38,43 @@ export default function ExpenseList({ expenses, loading }) {
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
-          {expenses.map((expense) => (
-            <tr key={expense._id} className="hover:bg-slate-50">
-              <td className="py-3 text-slate-500">
-                {formatDate(expense.expense_date)}
-              </td>
-              <td className="py-3">
-                <span className="badge-amber">
-                  {formatExpenseCategory(expense.category)}
-                </span>
-              </td>
-              <td className="py-3 text-slate-700">{expense.description}</td>
-              <td className="py-3 text-right font-semibold">
-                {formatCurrency(expense.amount)}
-              </td>
-            </tr>
-          ))}
+          {expenses.map((expense) => {
+            const isIncome = expense.transaction_type === 'income';
+            return (
+              <tr key={expense._id} className="hover:bg-slate-50">
+                <td className="py-3 text-slate-500">
+                  {formatDate(expense.expense_date)}
+                </td>
+                <td className="py-3">
+                  <span className={isIncome ? 'badge-green' : 'badge-amber'}>
+                    {formatExpenseCategory(expense.category)}
+                  </span>
+                </td>
+                <td className="py-3">
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                      isIncome
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    {isIncome
+                      ? t('pages.expenses.income')
+                      : t('pages.expenses.expense')}
+                  </span>
+                </td>
+                <td className="py-3 text-slate-700">{expense.description}</td>
+                <td
+                  className={`py-3 text-right font-semibold ${
+                    isIncome ? 'text-emerald-700' : 'text-slate-800'
+                  }`}
+                >
+                  {isIncome ? '+' : '-'}
+                  {formatCurrency(expense.amount)}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

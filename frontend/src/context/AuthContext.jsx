@@ -99,6 +99,10 @@ export function AuthProvider({ children }) {
 
   const login = async (credentials) =>
     saveSession(await authService.login(credentials));
+  const googleLogin = async (credential) =>
+    saveSession(await authService.googleLogin({ credential }));
+  const googleCodeLogin = async ({ code, state }) =>
+    saveSession(await authService.googleCodeLogin({ code, state }));
   const register = async (details) =>
     saveSession(await authService.register(details));
 
@@ -108,6 +112,8 @@ export function AuthProvider({ children }) {
       token,
       loading,
       login,
+      googleLogin,
+      googleCodeLogin,
       register,
       logout,
       refreshProfile,
