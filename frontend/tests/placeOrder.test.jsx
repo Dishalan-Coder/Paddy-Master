@@ -13,7 +13,6 @@ const product = {
   _id: 'product-123',
   variety: 'Nadu',
   quantity_kg: 250,
-  price_per_kg: 120,
 };
 
 describe('PlaceOrderButton', () => {
@@ -21,7 +20,7 @@ describe('PlaceOrderButton', () => {
     vi.clearAllMocks();
   });
 
-  it('validates and sends the product id with the order payload', async () => {
+  it('validates and sends the product id with the order request payload', async () => {
     orderService.create.mockResolvedValueOnce({
       _id: 'order-456',
       total_price: 1200,
@@ -29,38 +28,37 @@ describe('PlaceOrderButton', () => {
 
     render(<PlaceOrderButton product={product} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /place order/i }));
+    fireEvent.click(screen.getByRole('button', { name: /request order/i }));
     fireEvent.change(screen.getByLabelText('Quantity (kg)'), {
       target: { value: '10' },
     });
     fireEvent.change(screen.getByLabelText('Delivery address'), {
       target: { value: 'Main Road, Colombo' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /confirm order/i }));
+    fireEvent.click(screen.getByRole('button', { name: /send request/i }));
 
     await waitFor(() => {
       expect(orderService.create).toHaveBeenCalledWith({
         product_id: 'product-123',
         quantity_kg: 10,
         delivery_address: 'Main Road, Colombo',
-        payment_method: 'cash_on_delivery',
         notes: undefined,
       });
-      expect(screen.getByText('Order placed successfully')).toBeInTheDocument();
+      expect(screen.getByText('Request sent')).toBeInTheDocument();
     });
   });
 
   it('blocks invalid quantities before calling the API', async () => {
     render(<PlaceOrderButton product={product} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /place order/i }));
+    fireEvent.click(screen.getByRole('button', { name: /request order/i }));
     fireEvent.change(screen.getByLabelText('Quantity (kg)'), {
       target: { value: '300' },
     });
     fireEvent.change(screen.getByLabelText('Delivery address'), {
       target: { value: 'Main Road, Colombo' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /confirm order/i }));
+    fireEvent.click(screen.getByRole('button', { name: /send request/i }));
 
     await waitFor(() => {
       expect(screen.getByText('Only 250 kg is available.')).toBeInTheDocument();

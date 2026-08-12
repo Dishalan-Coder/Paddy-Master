@@ -15,10 +15,13 @@ from app.services.s3_service import resolve_file_url
 from app.utils.mongo import object_id_or_none, serialize_document
 
 FARMER_TRANSITIONS = {
-    OrderStatus.PENDING.value: OrderStatus.CONFIRMED.value,
-    OrderStatus.CONFIRMED.value: OrderStatus.PICKUP_SCHEDULED.value,
-    OrderStatus.PICKUP_SCHEDULED.value: OrderStatus.IN_TRANSIT.value,
-    OrderStatus.IN_TRANSIT.value: OrderStatus.DELIVERED.value,
+    OrderStatus.PENDING.value: {
+        OrderStatus.CONFIRMED.value,
+        OrderStatus.CANCELLED.value,
+    },
+    OrderStatus.CONFIRMED.value: {OrderStatus.PICKUP_SCHEDULED.value},
+    OrderStatus.PICKUP_SCHEDULED.value: {OrderStatus.IN_TRANSIT.value},
+    OrderStatus.IN_TRANSIT.value: {OrderStatus.DELIVERED.value},
 }
 
 ADMIN_TRANSITIONS = {
@@ -58,37 +61,15 @@ async def create_order(buyer_id, data: OrderCreate) -> dict:
 
     quantity = float(data.quantity_kg)
     now = datetime.now(timezone.utc)
-    product = await db.products.find_one_and_update(
-        {
-            "_id": product_id,
-            "status": ProductStatus.ACTIVE.value,
-            "quantity_kg": {"$gte": quantity},
-            "farmer_id": {"$ne": buyer_id},
-        },
-        {"$inc": {"quantity_kg": -quantity}, "$set": {"updated_at": now}},
-        return_document=ReturnDocument.BEFORE,
-    )
-
+    product = await db.products.find_one({"_id": product_id})
     if not product:
-        existing = await db.products.find_one({"_id": product_id})
-        if not existing or existing.get("status") != ProductStatus.ACTIVE.value:
-            raise ValueError("Product not found or not available")
-        if existing.get("farmer_id") == buyer_id:
-            raise ValueError("You cannot order your own product")
-        raise ValueError(f"Only {existing.get('quantity_kg', 0)}kg available")
-
-    remaining = float(product["quantity_kg"]) - quantity
-    if remaining <= 0:
-        await db.products.update_one(
-            {"_id": product_id},
-            {
-                "$set": {
-                    "quantity_kg": 0,
-                    "status": ProductStatus.SOLD.value,
-                    "updated_at": now,
-                }
-            },
-        )
+        raise ValueError("Product not found or not available")
+    if product.get("status") != ProductStatus.ACTIVE.value:
+        raise ValueError("Product not found or not available")
+    if product.get("farmer_id") == buyer_id:
+        raise ValueError("You cannot order your own product")
+    if float(product.get("quantity_kg", 0)) < quantity:
+        raise ValueError(f"Only {product.get('quantity_kg', 0)}kg available")
 
     price_unit_kg, unit_price, unit_price_per_kg = resolve_product_pricing(product)
     payment_method = data.payment_method.value
@@ -104,6 +85,7 @@ async def create_order(buyer_id, data: OrderCreate) -> dict:
         "delivery_address": data.delivery_address.strip(),
         "notes": data.notes.strip() if data.notes else None,
         "status": OrderStatus.PENDING.value,
+        "stock_reserved": False,
         "payment_method": payment_method,
         "payment_status": PaymentStatus.PENDING.value,
         "payment_reference": None,
@@ -113,40 +95,64 @@ async def create_order(buyer_id, data: OrderCreate) -> dict:
         "updated_at": now,
     }
 
-    try:
-        result = await db.orders.insert_one(doc)
-    except Exception:
-        await db.products.update_one(
-            {"_id": product_id},
-            {
-                "$inc": {"quantity_kg": quantity},
-                "$set": {
-                    "status": ProductStatus.ACTIVE.value,
-                    "updated_at": datetime.now(timezone.utc),
-                },
-            },
-        )
-        raise
+    result = await db.orders.insert_one(doc)
 
     doc["_id"] = result.inserted_id
     order_code = str(result.inserted_id)[-6:].upper()
     await create_notification(
         buyer_id,
-        "Order placed",
-        f"Your {product.get('variety', 'paddy')} order #{order_code} has been sent to the farmer.",
+        "Order request sent",
+        f"Your {product.get('variety', 'paddy')} request #{order_code} has been sent to the farmer.",
         "order",
         "/orders",
         {"order_id": str(result.inserted_id)},
     )
     await create_notification(
         product["farmer_id"],
-        "New marketplace order",
-        f"A buyer ordered {quantity:g} kg of {product.get('variety', 'paddy')}.",
+        "New order request",
+        f"A buyer requested {quantity:g} kg of {product.get('variety', 'paddy')}.",
         "order",
         "/orders",
         {"order_id": str(result.inserted_id)},
     )
     return serialize_document(doc)
+
+
+async def _reserve_order_stock(db, order: dict, now: datetime) -> bool:
+    if order.get("stock_reserved") or "stock_reserved" not in order:
+        return False
+
+    quantity = float(order.get("quantity_kg") or 0)
+    product = await db.products.find_one_and_update(
+        {
+            "_id": order["product_id"],
+            "status": ProductStatus.ACTIVE.value,
+            "quantity_kg": {"$gte": quantity},
+            "farmer_id": order["farmer_id"],
+        },
+        {"$inc": {"quantity_kg": -quantity}, "$set": {"updated_at": now}},
+        return_document=ReturnDocument.BEFORE,
+    )
+
+    if not product:
+        existing = await db.products.find_one({"_id": order["product_id"]})
+        if not existing or existing.get("status") != ProductStatus.ACTIVE.value:
+            raise ValueError("Product is no longer available")
+        raise ValueError(f"Only {existing.get('quantity_kg', 0)}kg available")
+
+    remaining = float(product.get("quantity_kg", 0)) - quantity
+    if remaining <= 0:
+        await db.products.update_one(
+            {"_id": order["product_id"]},
+            {
+                "$set": {
+                    "quantity_kg": 0,
+                    "status": ProductStatus.SOLD.value,
+                    "updated_at": now,
+                }
+            },
+        )
+    return True
 
 
 async def _enrich_orders(db, orders: List[dict], include_buyer: bool) -> List[dict]:
@@ -227,7 +233,7 @@ async def update_order_status(
     if role == "admin":
         allowed = new_status in ADMIN_TRANSITIONS.get(current, set())
     elif order["farmer_id"] == user_id:
-        allowed = FARMER_TRANSITIONS.get(current) == new_status
+        allowed = new_status in FARMER_TRANSITIONS.get(current, set())
     elif order["buyer_id"] == user_id:
         allowed = new_status == OrderStatus.CANCELLED.value and current in {
             OrderStatus.PENDING.value,
@@ -247,7 +253,13 @@ async def update_order_status(
         raise ValueError("Payment must be confirmed before delivery")
 
     now = datetime.now(timezone.utc)
+    stock_reserved_now = False
+    if new_status == OrderStatus.CONFIRMED.value:
+        stock_reserved_now = await _reserve_order_stock(db, order, now)
+
     set_fields = {"status": new_status, "updated_at": now}
+    if new_status == OrderStatus.CONFIRMED.value:
+        set_fields["stock_reserved"] = True
     if new_status == OrderStatus.CANCELLED.value:
         if order.get("payment_status") == PaymentStatus.PAID.value:
             set_fields["payment_status"] = PaymentStatus.REFUNDED.value
@@ -265,9 +277,19 @@ async def update_order_status(
         return_document=ReturnDocument.AFTER,
     )
     if not result:
+        if stock_reserved_now:
+            await db.products.update_one(
+                {"_id": order["product_id"]},
+                {
+                    "$inc": {"quantity_kg": order["quantity_kg"]},
+                    "$set": {"status": ProductStatus.ACTIVE.value, "updated_at": now},
+                },
+            )
         raise ValueError("Order status changed; refresh and try again")
 
-    if new_status == OrderStatus.CANCELLED.value:
+    if new_status == OrderStatus.CANCELLED.value and order.get(
+        "stock_reserved", True
+    ):
         await db.products.update_one(
             {"_id": order["product_id"]},
             {

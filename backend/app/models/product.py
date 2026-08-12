@@ -19,8 +19,8 @@ class ProductStatus(str, Enum):
 class ProductCreate(BaseModel):
     variety: str = Field(..., min_length=1, max_length=50)
     quantity_kg: float = Field(..., gt=0)
-    price_per_kg: float = Field(..., gt=0)
-    price_unit_kg: int = Field(default=72)
+    price_per_kg: Optional[float] = Field(default=None, ge=0)
+    price_unit_kg: Optional[int] = None
     region: str = Field(..., min_length=1, max_length=100)
     district: str = Field(..., min_length=1, max_length=100)
     harvest_date: Optional[str] = None
@@ -42,8 +42,8 @@ class ProductCreate(BaseModel):
 
     @field_validator("price_unit_kg")
     @classmethod
-    def validate_price_unit(cls, value: int) -> int:
-        if value not in SUPPORTED_PRICE_UNITS_KG:
+    def validate_price_unit(cls, value: Optional[int]) -> Optional[int]:
+        if value is not None and value not in SUPPORTED_PRICE_UNITS_KG:
             raise ValueError("Select a valid market price unit")
         return value
 
@@ -51,7 +51,7 @@ class ProductCreate(BaseModel):
 class ProductUpdate(BaseModel):
     variety: Optional[str] = Field(default=None, min_length=1, max_length=50)
     quantity_kg: Optional[float] = Field(default=None, gt=0)
-    price_per_kg: Optional[float] = Field(default=None, gt=0)
+    price_per_kg: Optional[float] = Field(default=None, ge=0)
     price_unit_kg: Optional[int] = None
     region: Optional[str] = Field(default=None, min_length=1, max_length=100)
     district: Optional[str] = Field(default=None, min_length=1, max_length=100)

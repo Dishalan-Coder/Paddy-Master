@@ -119,9 +119,11 @@ export default function AdminOrdersPage() {
                       </p>
                     </td>
                     <td className="px-5 py-4">
-                      <p className="font-black">
-                        {formatCurrency(order.total_price)}
-                      </p>
+                      {Number(order.total_price || 0) > 0 && (
+                        <p className="font-black">
+                          {formatCurrency(order.total_price)}
+                        </p>
+                      )}
                       <p className="text-xs text-slate-500">
                         {order.quantity_kg} {t('common.kg')}
                       </p>

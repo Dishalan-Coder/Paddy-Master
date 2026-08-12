@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   BadgeCheck,
   CalendarDays,
+  Edit3,
   Leaf,
   MapPin,
   Scale,
@@ -22,7 +23,6 @@ import useFetch from '../hooks/useFetch';
 import productService from '../services/productService';
 import reviewService from '../services/reviewService';
 import {
-  formatCurrency,
   formatDate,
   formatDistrict,
   formatVariety,
@@ -51,7 +51,6 @@ export default function ProductDetailsPage() {
 
   const image = product.image_urls?.[0];
   const isOwner = user?.id === product.farmer_id;
-  const priceUnitKg = product.price_unit_kg || 72;
 
   return (
     <div className="mx-auto max-w-6xl space-y-7 animate-fadeIn">
@@ -90,7 +89,9 @@ export default function ProductDetailsPage() {
           <div className="p-6 sm:p-8 lg:p-10">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black uppercase tracking-wider text-emerald-700">
-                {t('common.active_listing')}
+                {t(`statuses.${product.status || 'active'}`, {
+                  defaultValue: t('common.active_listing'),
+                })}
               </span>
               {product.farmer_verified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-700">
@@ -102,14 +103,6 @@ export default function ProductDetailsPage() {
             <h1 className="mt-5 font-display text-4xl font-black tracking-tight text-slate-950">
               {formatVariety(product.variety)}
             </h1>
-            <div className="mt-4 flex items-end gap-2">
-              <span className="text-4xl font-black text-emerald-700">
-                {formatCurrency(product.price_per_kg)}
-              </span>
-              <span className="pb-1 text-sm font-semibold text-slate-400">
-                {t('prices.per_unit', { unit: priceUnitKg })}
-              </span>
-            </div>
             <div className="mt-7 grid gap-3 sm:grid-cols-2">
               <div className="detail-tile">
                 <Scale className="h-5 w-5" />
@@ -186,9 +179,18 @@ export default function ProductDetailsPage() {
                 />
               )}
               {isOwner && (
-                <span className="self-center rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-500">
-                  {t('product.your_listing')}
-                </span>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/products/manage?edit=${product._id}`)}
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-black text-white"
+                  >
+                    <Edit3 className="h-4 w-4" /> {t('product.edit_listing')}
+                  </button>
+                  <span className="self-center rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-500">
+                    {t('product.your_listing')}
+                  </span>
+                </>
               )}
             </div>
           </div>

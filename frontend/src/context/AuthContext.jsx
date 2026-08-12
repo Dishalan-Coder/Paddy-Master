@@ -51,6 +51,11 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const logout = useCallback(() => {
+    try {
+      sessionStorage.setItem('pm_just_logged_out', '1');
+    } catch {
+      // Ignore storage failures; logout should still clear the local session.
+    }
     setUser(null);
     setToken(null);
     localStorage.removeItem('pm_token');

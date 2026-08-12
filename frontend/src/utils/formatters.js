@@ -65,8 +65,10 @@ const NOTIFICATION_TITLE_KEYS = {
   'Harvest scheduling reminder': 'notification_titles.harvest_scheduling_reminder',
   'Irrigation reminder': 'notification_titles.irrigation_reminder',
   'New marketplace order': 'notification_titles.new_marketplace_order',
+  'New order request': 'notification_titles.new_order_request',
   'Order confirmed': 'notification_titles.order_confirmed',
   'Order placed': 'notification_titles.order_placed',
+  'Order request sent': 'notification_titles.order_request_sent',
   'Payment updated': 'notification_titles.payment_updated',
   'Pest inspection': 'notification_titles.pest_inspection',
   'Welcome to Paddy Master': 'notification_titles.welcome',
@@ -290,6 +292,28 @@ export const formatNotificationMessage = (message) => {
     return i18n.t('notification_messages.new_order', {
       quantity: newOrder[1],
       variety: formatVariety(newOrder[2]),
+      defaultValue: text,
+    });
+  }
+
+  const orderRequest = text.match(
+    /^Your (.+) request #([A-Za-z0-9]+) has been sent to the farmer\.$/i,
+  );
+  if (orderRequest) {
+    return i18n.t('notification_messages.order_request_sent', {
+      variety: formatVariety(orderRequest[1]),
+      code: orderRequest[2].toUpperCase(),
+      defaultValue: text,
+    });
+  }
+
+  const newOrderRequest = text.match(
+    /^A buyer requested ([\d.]+) kg of (.+)\.$/i,
+  );
+  if (newOrderRequest) {
+    return i18n.t('notification_messages.new_order_request', {
+      quantity: newOrderRequest[1],
+      variety: formatVariety(newOrderRequest[2]),
       defaultValue: text,
     });
   }

@@ -28,6 +28,7 @@ const farmerLinks = [
   { to: '/expenses', icon: Receipt, label: 'expenses' },
   { to: '/recommendations', icon: Sparkles, label: 'recommendations' },
   { to: '/marketplace', icon: Store, label: 'marketplace' },
+  { to: '/products/manage', icon: Package, label: 'my_listings' },
   { to: '/orders', icon: ShoppingCart, label: 'orders' },
   { to: '/billing', icon: CreditCard, label: 'billing' },
   { to: '/prices-weather', icon: CloudSun, label: 'prices_weather' },

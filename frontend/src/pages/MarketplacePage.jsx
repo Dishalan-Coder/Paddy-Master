@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BadgeCheck, Plus, ShieldCheck, Store } from 'lucide-react';
+import { BadgeCheck, ListChecks, Plus, ShieldCheck, Store } from 'lucide-react';
 import SearchFilter from '../components/marketplace/SearchFilter';
 import ProductList from '../components/marketplace/ProductList';
 import ErrorAlert from '../components/common/ErrorAlert';
@@ -68,12 +68,21 @@ export default function MarketplacePage() {
             </p>
           </div>
           {user?.role === 'farmer' && (
-            <Link
-              to="/products/new"
-              className="inline-flex items-center gap-2 rounded-xl bg-lime-300 px-5 py-3 text-sm font-black text-emerald-950"
-            >
-              <Plus className="h-4 w-4" /> {t('add_product')}
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/products/manage"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-black text-white"
+              >
+                <ListChecks className="h-4 w-4" />{' '}
+                {t('pages.marketplace.manage_listings')}
+              </Link>
+              <Link
+                to="/products/new"
+                className="inline-flex items-center gap-2 rounded-xl bg-lime-300 px-5 py-3 text-sm font-black text-emerald-950"
+              >
+                <Plus className="h-4 w-4" /> {t('add_product')}
+              </Link>
+            </div>
           )}
         </div>
         <div className="mt-6 flex flex-wrap gap-3 text-xs font-semibold text-emerald-100">

@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MapPin, PackageCheck, Phone, Truck } from 'lucide-react';
+import {
+  CheckCircle2,
+  MapPin,
+  PackageCheck,
+  Phone,
+  Truck,
+  XCircle,
+} from 'lucide-react';
 import {
   formatCurrency,
   formatDateTime,
@@ -21,7 +28,6 @@ const statusClass = {
   cancelled: 'badge-red',
 };
 const next = {
-  pending: 'confirmed',
   confirmed: 'pickup_scheduled',
   pickup_scheduled: 'in_transit',
   in_transit: 'delivered',
@@ -31,8 +37,7 @@ export default function FarmerOrders({ orders, onStatusChange }) {
   const { t } = useTranslation();
   const [updating, setUpdating] = useState(null);
   const [error, setError] = useState('');
-  const advance = async (id, status) => {
-    const target = next[status];
+  const update = async (id, target) => {
     if (!target) return;
     setUpdating(id);
     setError('');
@@ -47,6 +52,11 @@ export default function FarmerOrders({ orders, onStatusChange }) {
       setUpdating(null);
     }
   };
+  const advance = async (id, status) => update(id, next[status]);
+
+  const displayStatus = (status) =>
+    status === 'pending' ? t('order.requested') : formatOrderStatus(status);
+
   if (!orders?.length)
     return (
       <div className="rounded-[1.5rem] border border-dashed border-slate-300 bg-white py-16 text-center">
@@ -73,14 +83,19 @@ export default function FarmerOrders({ orders, onStatusChange }) {
                     : t('order.paddy_order')}
                 </h3>
                 <span className={statusClass[order.status] || 'badge-blue'}>
-                  {formatOrderStatus(order.status)}
+                  {displayStatus(order.status)}
                 </span>
               </div>
               <p className="mt-1 text-sm text-slate-500">
-                {order.quantity_kg} {t('common.kg')} ·{' '}
-                <span className="font-black text-emerald-700">
-                  {formatCurrency(order.total_price)}
-                </span>
+                {order.quantity_kg} {t('common.kg')}
+                {Number(order.total_price || 0) > 0 && (
+                  <>
+                    {' · '}
+                    <span className="font-black text-emerald-700">
+                      {formatCurrency(order.total_price)}
+                    </span>
+                  </>
+                )}
               </p>
               <p className="mt-2 text-xs text-slate-400">
                 #{order._id.slice(-6).toUpperCase()} ·{' '}
@@ -109,18 +124,41 @@ export default function FarmerOrders({ orders, onStatusChange }) {
               {order.delivery_address}
             </p>
           </div>
-          {next[order.status] && (
-            <div className="mt-4 flex justify-end">
-              <Button
-                size="sm"
-                icon={Truck}
-                loading={updating === order._id}
-                onClick={() => advance(order._id, order.status)}
-              >
-                {t('order.mark_status', {
-                  status: formatOrderStatus(next[order.status]),
-                })}
-              </Button>
+          {(order.status === 'pending' || next[order.status]) && (
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
+              {order.status === 'pending' && (
+                <>
+                  <Button
+                    size="sm"
+                    icon={CheckCircle2}
+                    loading={updating === order._id}
+                    onClick={() => update(order._id, 'confirmed')}
+                  >
+                    {t('order.accept_request')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="danger"
+                    icon={XCircle}
+                    loading={updating === order._id}
+                    onClick={() => update(order._id, 'cancelled')}
+                  >
+                    {t('order.reject_request')}
+                  </Button>
+                </>
+              )}
+              {next[order.status] && (
+                <Button
+                  size="sm"
+                  icon={Truck}
+                  loading={updating === order._id}
+                  onClick={() => advance(order._id, order.status)}
+                >
+                  {t('order.mark_status', {
+                    status: formatOrderStatus(next[order.status]),
+                  })}
+                </Button>
+              )}
             </div>
           )}
         </article>

@@ -59,6 +59,9 @@ export default function BuyerOrders({ orders, onStatusChange }) {
     }
   };
 
+  const displayStatus = (status) =>
+    status === 'pending' ? t('order.requested') : formatOrderStatus(status);
+
   if (!orders?.length)
     return (
       <div className="rounded-[1.5rem] border border-dashed border-slate-300 bg-white py-16 text-center">
@@ -97,12 +100,14 @@ export default function BuyerOrders({ orders, onStatusChange }) {
                       : t('order.paddy_order')}
                   </h3>
                   <span className={statusClass[order.status] || 'badge-blue'}>
-                    {formatOrderStatus(order.status)}
+                    {displayStatus(order.status)}
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-slate-500">
-                  {order.quantity_kg} {t('common.kg')} ·{' '}
-                  {formatCurrency(order.total_price)}
+                  {order.quantity_kg} {t('common.kg')}
+                  {Number(order.total_price || 0) > 0
+                    ? ` · ${formatCurrency(order.total_price)}`
+                    : ''}
                 </p>
                 <p className="mt-2 text-xs text-slate-400">
                   Order #{order._id.slice(-6).toUpperCase()} ·{' '}
@@ -140,6 +145,8 @@ export default function BuyerOrders({ orders, onStatusChange }) {
             </div>
             <div className="flex flex-wrap gap-2 sm:justify-end">
               {order.status !== 'cancelled' &&
+                order.status !== 'pending' &&
+                Number(order.total_price || 0) > 0 &&
                 order.payment_status !== 'paid' && (
                   <Button
                     size="sm"

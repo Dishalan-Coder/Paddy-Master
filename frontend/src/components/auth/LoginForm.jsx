@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { Mail, ShieldCheck, ArrowRight } from 'lucide-react';
 import Button from '../common/Button';
@@ -95,35 +95,36 @@ export default function LoginForm() {
   const { t } = useTranslation();
   const { login } = useAuth();
   const navigate = useNavigate();
-  const autofillSafeNames = useMemo(
-    () => {
-      const suffix = Math.random().toString(36).slice(2);
-      return {
-        loginId: `pm_login_id_${suffix}`,
-        password: `pm_login_secret_${suffix}`,
-      };
-    },
-    [],
-  );
+  const location = useLocation();
+  const [preventInitialCredentialFill] = useState(() => {
+    const wasLoggedOut = new URLSearchParams(location.search).get('logout') === '1';
+    let hasLogoutFlag = false;
+
+    try {
+      hasLogoutFlag = sessionStorage.getItem('pm_just_logged_out') === '1';
+      sessionStorage.removeItem('pm_just_logged_out');
+    } catch {
+      hasLogoutFlag = false;
+    }
+
+    return wasLoggedOut || hasLogoutFlag;
+  });
   const [form, setForm] = useState({ login_id: '', password: '' });
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [focused, setFocused] = useState('');
+  const [canEditLoginId, setCanEditLoginId] = useState(
+    !preventInitialCredentialFill,
+  );
 
   // Freeze the field layout for the component's lifetime so it doesn't reshuffle on re-render.
   const blades = useMemo(() => CROP_BLADES, []);
 
   const change = (event) => {
     const { name, value } = event.target;
-    const fieldName =
-      name === autofillSafeNames.loginId
-        ? 'login_id'
-        : name === autofillSafeNames.password
-          ? 'password'
-          : name;
-    setForm((current) => ({ ...current, [fieldName]: value }));
-    setErrors((current) => ({ ...current, [fieldName]: '' }));
+    setForm((current) => ({ ...current, [name]: value }));
+    setErrors((current) => ({ ...current, [name]: '' }));
     setError('');
   };
 
@@ -210,11 +211,11 @@ export default function LoginForm() {
           <form
             onSubmit={submit}
             className="space-y-5"
-            autoComplete="off"
+            autoComplete="on"
             noValidate
           >
             <div className="lf-enter lf-enter-3">
-              <label htmlFor={`${autofillSafeNames.loginId}_field`} className="label">
+              <label htmlFor="login_id" className="label">
                 {t('phone_or_email')}
               </label>
               <div className="relative">
@@ -227,11 +228,15 @@ export default function LoginForm() {
                   )}
                 />
                 <input
-                  id={`${autofillSafeNames.loginId}_field`}
-                  name={autofillSafeNames.loginId}
+                  id="login_id"
+                  name="login_id"
                   value={form.login_id}
                   onChange={change}
-                  onFocus={() => setFocused('login_id')}
+                  readOnly={!canEditLoginId}
+                  onFocus={() => {
+                    setCanEditLoginId(true);
+                    setFocused('login_id');
+                  }}
                   onBlur={() => setFocused('')}
                   className={clsx(
                     'input-field pl-11 transition-all duration-300 focus:shadow-lg focus:shadow-emerald-100',
@@ -239,9 +244,7 @@ export default function LoginForm() {
                       'border-red-300 focus:border-red-500 focus:ring-red-100',
                   )}
                   placeholder="farmer@example.com"
-                  autoComplete="off"
-                  data-lpignore="true"
-                  data-1p-ignore="true"
+                  autoComplete="username"
                   aria-invalid={Boolean(errors.login_id)}
                   aria-describedby={
                     errors.login_id ? 'login_id-error' : undefined
@@ -253,15 +256,14 @@ export default function LoginForm() {
 
             <div className="lf-enter lf-enter-4">
               <PasswordField
-                id={`${autofillSafeNames.password}_field`}
-                name={autofillSafeNames.password}
+                id="password"
+                name="password"
                 label={t('password')}
                 value={form.password}
                 onChange={change}
                 error={errors.password}
-                autoComplete="off"
-                ignorePasswordManagers
-                preventAutofill
+                autoComplete="current-password"
+                preventAutofill={preventInitialCredentialFill}
                 onFocus={() => setFocused('password')}
                 onBlur={() => setFocused('')}
               />

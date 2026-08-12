@@ -41,6 +41,7 @@ class OrderInDB(OrderCreate):
     farmer_id: str
     total_price: float
     status: OrderStatus = OrderStatus.PENDING
+    stock_reserved: bool = False
     payment_status: PaymentStatus = PaymentStatus.PENDING
     payment_reference: Optional[str] = None
     paid_at: Optional[datetime] = None

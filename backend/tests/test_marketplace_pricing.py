@@ -31,8 +31,8 @@ def user_token(fake_database, role: str, email: str):
 
 
 @pytest.mark.asyncio
-async def test_create_product_stores_marketplace_price_unit(fake_database):
-    _farmer_id, token = user_token(fake_database, "farmer", "unit-farmer@example.com")
+async def test_create_product_does_not_require_farmer_price(fake_database):
+    _farmer_id, token = user_token(fake_database, "farmer", "kg-farmer@example.com")
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -41,8 +41,6 @@ async def test_create_product_stores_marketplace_price_unit(fake_database):
             data={
                 "variety": "Nadu",
                 "quantity_kg": "144",
-                "price_per_kg": "7200",
-                "price_unit_kg": "72",
                 "region": "Kilinochchi",
                 "district": "Kilinochchi",
                 "is_organic": "false",
@@ -52,14 +50,14 @@ async def test_create_product_stores_marketplace_price_unit(fake_database):
 
     assert response.status_code == 201
     data = response.json()
-    assert data["price_per_kg"] == 7200
-    assert data["price_unit_kg"] == 72
-    assert data["unit_price_per_kg"] == 100
+    assert data["price_per_kg"] == 0
+    assert "price_unit_kg" not in data
+    assert data["unit_price_per_kg"] == 0
 
 
 @pytest.mark.asyncio
-async def test_create_order_uses_listing_price_unit_for_total(fake_database):
-    farmer_id, _farmer_token = user_token(
+async def test_create_order_request_has_no_farmer_listing_price(fake_database):
+    farmer_id, farmer_token = user_token(
         fake_database, "farmer", "order-unit-farmer@example.com"
     )
     _buyer_id, buyer_token = user_token(
@@ -72,9 +70,6 @@ async def test_create_order_uses_listing_price_unit_for_total(fake_database):
             "farmer_id": farmer_id,
             "variety": "Samba",
             "quantity_kg": 100,
-            "price_per_kg": 7500,
-            "price_unit_kg": 75,
-            "unit_price_per_kg": 100,
             "region": "Kilinochchi",
             "district": "Kilinochchi",
             "status": ProductStatus.ACTIVE.value,
@@ -89,15 +84,41 @@ async def test_create_order_uses_listing_price_unit_for_total(fake_database):
                 "product_id": str(product_id),
                 "quantity_kg": 37.5,
                 "delivery_address": "123 Main Street, Kilinochchi",
-                "payment_method": "cash_on_delivery",
             },
             headers={"Authorization": f"Bearer {buyer_token}"},
         )
 
     assert response.status_code == 201
     data = response.json()
-    assert data["unit_price"] == 7500
-    assert data["price_unit_kg"] == 75
-    assert data["unit_price_per_kg"] == 100
-    assert data["total_price"] == 3750
+    assert data["unit_price"] == 0
+    assert data["price_unit_kg"] == 1
+    assert data["unit_price_per_kg"] == 0
+    assert data["total_price"] == 0
+    assert data["status"] == "pending"
+    assert data["stock_reserved"] is False
+    assert fake_database.products.documents[0]["quantity_kg"] == 100
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        payment_response = await client.post(
+            f"/api/v1/payments/orders/{data['_id']}",
+            json={"method": "card_demo", "demo_token": "demo-success"},
+            headers={"Authorization": f"Bearer {buyer_token}"},
+        )
+    assert payment_response.status_code == 400
+    assert (
+        payment_response.json()["detail"]
+        == "The farmer must accept this request before payment"
+    )
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        accept_response = await client.patch(
+            f"/api/v1/orders/{data['_id']}/status",
+            json={"status": "confirmed"},
+            headers={"Authorization": f"Bearer {farmer_token}"},
+        )
+
+    assert accept_response.status_code == 200
+    assert accept_response.json()["stock_reserved"] is True
     assert fake_database.products.documents[0]["quantity_kg"] == 62.5
