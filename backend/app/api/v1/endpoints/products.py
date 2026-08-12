@@ -30,8 +30,7 @@ ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 async def create_product(
     variety: str = Form(...),
     quantity_kg: float = Form(..., gt=0),
-    price_per_kg: float = Form(..., gt=0),
-    price_unit_kg: int = Form(72),
+    price_per_kg: Optional[float] = Form(None, ge=0),
     region: str = Form(...),
     district: str = Form(...),
     harvest_date: Optional[str] = Form(None),
@@ -62,8 +61,6 @@ async def create_product(
     data = ProductCreate(
         variety=variety,
         quantity_kg=quantity_kg,
-        price_per_kg=price_per_kg,
-        price_unit_kg=price_unit_kg,
         region=region,
         district=district,
         harvest_date=harvest_date,

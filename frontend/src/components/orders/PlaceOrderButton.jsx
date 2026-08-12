@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Banknote, CheckCircle2, ShoppingCart, X } from 'lucide-react';
+import { CheckCircle2, ShoppingCart, X } from 'lucide-react';
 import Button from '../common/Button';
 import ErrorAlert from '../common/ErrorAlert';
 import orderService from '../../services/orderService';
 import {
-  formatCurrency,
-  formatPaymentMethod,
   formatVariety,
 } from '../../utils/formatters';
 import {
@@ -19,7 +17,6 @@ import {
 const INITIAL_FORM = {
   quantity_kg: '',
   delivery_address: '',
-  payment_method: 'cash_on_delivery',
   notes: '',
 };
 
@@ -33,9 +30,6 @@ export default function PlaceOrderButton({ product }) {
   const [createdOrder, setCreatedOrder] = useState(null);
 
   const productId = product?._id || product?.id;
-  const priceUnitKg = Number(product.price_unit_kg || 72);
-  const unitPrice = Number(product.price_per_kg || 0);
-  const pricePerKg = priceUnitKg ? unitPrice / priceUnitKg : 0;
 
   const change = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -103,7 +97,6 @@ export default function PlaceOrderButton({ product }) {
         product_id: productId,
         quantity_kg: toPositiveNumber(form.quantity_kg),
         delivery_address: form.delivery_address.trim(),
-        payment_method: form.payment_method,
         notes: form.notes.trim() || undefined,
       });
       setCreatedOrder(result);
@@ -122,7 +115,6 @@ export default function PlaceOrderButton({ product }) {
     setErrors({});
   };
 
-  const total = Number(form.quantity_kg || 0) * pricePerKg;
   const fieldError = (name) =>
     errors[name] ? (
       <p
@@ -136,7 +128,7 @@ export default function PlaceOrderButton({ product }) {
   return (
     <>
       <Button onClick={() => setShow(true)} icon={ShoppingCart}>
-        {t('place_order')}
+        {t('order.request_order')}
       </Button>
       {show && (
         <div className="fixed inset-0 z-[70] grid place-items-center bg-slate-950/60 p-4 backdrop-blur-sm">
@@ -144,15 +136,13 @@ export default function PlaceOrderButton({ product }) {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.16em] text-emerald-700">
-                  {t('order.checkout')}
+                  {t('order.request_checkout')}
                 </p>
                 <h3 className="mt-1 text-xl font-black">
-                  {t('order.title', { variety: formatVariety(product.variety) })}
+                  {t('order.request_title', { variety: formatVariety(product.variety) })}
                 </h3>
                 <p className="mt-1 text-sm text-slate-500">
-                  {t('order.price_available', {
-                    price: formatCurrency(unitPrice),
-                    unit: priceUnitKg,
+                  {t('order.quantity_available', {
                     quantity: product.quantity_kg,
                   })}
                 </p>
@@ -172,15 +162,12 @@ export default function PlaceOrderButton({ product }) {
                   <CheckCircle2 className="h-8 w-8" />
                 </div>
                 <h4 className="mt-4 text-xl font-black">
-                  {t('order.placed')}
+                  {t('order.request_sent')}
                 </h4>
                 <p className="mt-2 text-sm text-slate-500">
-                  {t('order.sent_to_farmer', {
+                  {t('order.request_sent_to_farmer', {
                     id: createdOrder._id.slice(-6).toUpperCase(),
                   })}
-                </p>
-                <p className="mt-4 text-2xl font-black text-emerald-700">
-                  {formatCurrency(createdOrder.total_price)}
                 </p>
                 <Button onClick={close} className="mt-6">
                   {t('common.continue')}
@@ -189,7 +176,7 @@ export default function PlaceOrderButton({ product }) {
             ) : (
               <form onSubmit={submit} className="mt-5 space-y-4" noValidate>
                 <ErrorAlert message={error} onDismiss={() => setError('')} />
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div>
                   <div>
                     <label htmlFor="order_quantity" className="label">
                       {t('quantity_kg')}
@@ -215,12 +202,6 @@ export default function PlaceOrderButton({ product }) {
                     />
                     {fieldError('quantity_kg')}
                   </div>
-                  <div>
-                    <label className="label">{t('order.estimated_total')}</label>
-                    <div className="flex h-[46px] items-center rounded-xl bg-emerald-50 px-4 font-black text-emerald-800">
-                      {formatCurrency(total)}
-                    </div>
-                  </div>
                 </div>
                 <div>
                   <label htmlFor="order_delivery_address" className="label">
@@ -244,33 +225,6 @@ export default function PlaceOrderButton({ product }) {
                     }
                   />
                   {fieldError('delivery_address')}
-                </div>
-                <div>
-                  <label htmlFor="order_payment_method" className="label">
-                    {t('common.payment')}
-                  </label>
-                  <select
-                    id="order_payment_method"
-                    className="input-field"
-                    value={form.payment_method}
-                    onChange={(event) =>
-                      change('payment_method', event.target.value)
-                    }
-                  >
-                    <option value="cash_on_delivery">
-                      {formatPaymentMethod('cash_on_delivery')}
-                    </option>
-                    <option value="bank_transfer">
-                      {formatPaymentMethod('bank_transfer')}
-                    </option>
-                    <option value="card_demo">
-                      {formatPaymentMethod('card_demo')}
-                    </option>
-                  </select>
-                  <p className="mt-1.5 flex items-center gap-1 text-xs text-slate-400">
-                    <Banknote className="h-3.5 w-3.5" />
-                    {t('order.payment_note')}
-                  </p>
                 </div>
                 <div>
                   <label htmlFor="order_notes" className="label">
@@ -303,7 +257,7 @@ export default function PlaceOrderButton({ product }) {
                 </div>
                 <div className="flex gap-3 pt-2">
                   <Button type="submit" loading={loading} className="flex-1">
-                    {t('order.confirm')}
+                    {t('order.send_request')}
                   </Button>
                   <Button type="button" variant="secondary" onClick={close}>
                     {t('cancel')}

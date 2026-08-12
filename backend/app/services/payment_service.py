@@ -226,6 +226,8 @@ async def pay_order(order_id: str, buyer_id, data: PaymentRequest) -> dict:
     order = await db.orders.find_one({"_id": oid, "buyer_id": buyer_id})
     if not order:
         raise ValueError("Order not found")
+    if order.get("status") == "pending":
+        raise ValueError("The farmer must accept this request before payment")
     if order.get("status") == "cancelled":
         raise ValueError("Cancelled orders cannot be paid")
     if order.get("payment_status") == PaymentStatus.PAID.value:

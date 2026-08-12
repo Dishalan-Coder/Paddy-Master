@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { BadgeCheck, Leaf, MapPin, PackageOpen, Star } from 'lucide-react';
 import {
-  formatCurrency,
   formatDistrict,
   formatVariety,
 } from '../../utils/formatters';
@@ -11,7 +10,6 @@ export default function ProductCard({ product }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const image = product.image_urls?.[0];
-  const priceUnitKg = product.price_unit_kg || 72;
   return (
     <button
       type="button"
@@ -52,14 +50,6 @@ export default function ProductCard({ product }) {
             <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-slate-400">
               <MapPin className="h-3.5 w-3.5" />
               {product.region || formatDistrict(product.district)}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-xl font-black text-emerald-700">
-              {formatCurrency(product.price_per_kg)}
-            </p>
-            <p className="text-[11px] text-slate-400">
-              {t('prices.per_unit', { unit: priceUnitKg })}
             </p>
           </div>
         </div>

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
 import Loader from '../common/Loader';
 import adminService from '../../services/adminService';
-import { formatCurrency, formatVariety } from '../../utils/formatters';
+import { formatVariety } from '../../utils/formatters';
 export default function ProductModeration() {
   const { t } = useTranslation();
   const [products, setProducts] = useState([]);
@@ -29,7 +29,6 @@ export default function ProductModeration() {
           <tr className="border-b text-left">
             <th className="pb-3 font-semibold">{t('variety')}</th>
             <th className="pb-3 font-semibold">{t('common.quantity')}</th>
-            <th className="pb-3 font-semibold">{t('common.price')}</th>
             <th className="pb-3 font-semibold text-right">{t('common.actions')}</th>
           </tr>
         </thead>
@@ -38,12 +37,6 @@ export default function ProductModeration() {
             <tr key={p._id} className="hover:bg-gray-50">
               <td className="py-3 font-medium">{formatVariety(p.variety)}</td>
               <td className="py-3">{p.quantity_kg}kg</td>
-              <td className="py-3 font-semibold">
-                {formatCurrency(p.price_per_kg)}
-                <span className="ml-1 text-xs font-normal text-slate-400">
-                  {t('prices.per_unit', { unit: p.price_unit_kg || 72 })}
-                </span>
-              </td>
               <td className="py-3 text-right">
                 <button
                   onClick={async () => {

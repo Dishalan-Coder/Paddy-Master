@@ -17,7 +17,10 @@ vi.mock('../src/context/AuthContext', () => ({
 }));
 
 describe('LoginForm', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sessionStorage.clear();
+  });
 
   it('renders fields', () => {
     render(
@@ -59,7 +62,7 @@ describe('LoginForm', () => {
     expect(password).toHaveAttribute('type', 'password');
   });
 
-  it('disables login autofill for both fields', () => {
+  it('allows browser and password manager autofill for login fields', () => {
     render(
       <BrowserRouter>
         <LoginForm />
@@ -67,15 +70,39 @@ describe('LoginForm', () => {
     );
 
     const loginId = screen.getByLabelText('Phone number or email');
-    expect(loginId).toHaveAttribute('autocomplete', 'off');
-    expect(loginId).not.toHaveAttribute('name', 'login_id');
+    expect(loginId).toHaveAttribute('autocomplete', 'username');
+    expect(loginId).toHaveAttribute('name', 'login_id');
 
     const password = screen.getByLabelText('Password');
-    expect(password).toHaveAttribute('autocomplete', 'off');
+    expect(password).toHaveAttribute('autocomplete', 'current-password');
+    expect(password).toHaveAttribute('name', 'password');
+    expect(password).not.toHaveAttribute('readonly');
+  });
+
+  it('keeps fields empty after logout while preserving saved credential suggestions', () => {
+    sessionStorage.setItem('pm_just_logged_out', '1');
+
+    render(
+      <BrowserRouter>
+        <LoginForm />
+      </BrowserRouter>,
+    );
+
+    const loginId = screen.getByLabelText('Phone number or email');
+    expect(loginId).toHaveAttribute('autocomplete', 'username');
+    expect(loginId).toHaveAttribute('name', 'login_id');
+    expect(loginId).toHaveAttribute('readonly');
+
+    const password = screen.getByLabelText('Password');
+    expect(password).toHaveAttribute('autocomplete', 'current-password');
+    expect(password).toHaveAttribute('name', 'password');
     expect(password).toHaveAttribute('readonly');
-    expect(password).not.toHaveAttribute('name', 'password');
+
+    fireEvent.focus(loginId);
+    expect(loginId).not.toHaveAttribute('readonly');
 
     fireEvent.focus(password);
     expect(password).not.toHaveAttribute('readonly');
+    expect(sessionStorage.getItem('pm_just_logged_out')).toBeNull();
   });
 });

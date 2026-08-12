@@ -1,14 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Upload } from 'lucide-react';
 import Button from '../common/Button';
 import ErrorAlert from '../common/ErrorAlert';
 import {
   DISTRICTS,
-  MARKET_PRICE_UNITS,
   PADDY_VARIETIES,
 } from '../../utils/constants';
-import { fieldClass, hasErrors, toPositiveNumber } from '../../utils/forms';
+import {
+  fieldClass,
+  hasErrors,
+  toDateInputValue,
+  toPositiveNumber,
+} from '../../utils/forms';
 import { formatDistrict, formatVariety } from '../../utils/formatters';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -23,8 +27,6 @@ const ALLOWED_IMAGE_TYPES = [
 const INITIAL_FORM = {
   variety: '',
   quantity_kg: '',
-  price_per_kg: '',
-  price_unit_kg: MARKET_PRICE_UNITS[0],
   region: '',
   district: '',
   harvest_date: '',
@@ -32,17 +34,44 @@ const INITIAL_FORM = {
   is_organic: false,
 };
 
+const toFormState = (product) => ({
+  variety: product?.variety || '',
+  quantity_kg:
+    product?.quantity_kg || product?.quantity_kg === 0
+      ? String(product.quantity_kg)
+      : '',
+  region: product?.region || '',
+  district: product?.district || '',
+  harvest_date: toDateInputValue(product?.harvest_date),
+  description: product?.description || '',
+  is_organic: Boolean(product?.is_organic),
+});
+
 export default function ProductForm({
+  initialValues,
+  isEditing = false,
   onSubmit,
   loading,
   serverError,
   onDismissServerError,
+  submitLabel,
+  onCancel,
+  showImageUpload = true,
 }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState(INITIAL_FORM);
+  const [form, setForm] = useState(() =>
+    initialValues ? toFormState(initialValues) : INITIAL_FORM,
+  );
   const [images, setImages] = useState([]);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    setForm(initialValues ? toFormState(initialValues) : INITIAL_FORM);
+    setImages([]);
+    setErrors({});
+    setError('');
+  }, [initialValues]);
 
   const clearErrors = (fieldName) => {
     setErrors((current) => ({ ...current, [fieldName]: '' }));
@@ -100,7 +129,6 @@ export default function ProductForm({
   const validate = () => {
     const next = {};
     const quantity = toPositiveNumber(form.quantity_kg);
-    const price = toPositiveNumber(form.price_per_kg);
     const description = form.description.trim();
     const region = form.region.trim();
 
@@ -120,14 +148,6 @@ export default function ProductForm({
     else if (!quantity)
       next.quantity_kg = t('validation.positive', {
         field: t('common.quantity'),
-      });
-    if (!form.price_per_kg)
-      next.price_per_kg = t('validation.required', {
-        field: t('forms.price_unit_price_rs'),
-      });
-    else if (!price)
-      next.price_per_kg = t('validation.positive', {
-        field: t('forms.price_unit_price_rs'),
       });
     if (description.length > 1000)
       next.description = t('validation.max_chars', {
@@ -151,14 +171,17 @@ export default function ProductForm({
     const payload = {
       variety: form.variety,
       quantity_kg: toPositiveNumber(form.quantity_kg),
-      price_per_kg: toPositiveNumber(form.price_per_kg),
-      price_unit_kg: form.price_unit_kg,
       region: form.region.trim() || form.district,
       district: form.district,
       harvest_date: form.harvest_date || undefined,
       description: form.description.trim() || undefined,
       is_organic: form.is_organic,
     };
+
+    if (isEditing) {
+      onSubmit(payload);
+      return;
+    }
 
     Object.entries(payload).forEach(([key, value]) => {
       if (value !== undefined) formData.append(key, String(value));
@@ -249,70 +272,26 @@ export default function ProductForm({
         />
         {fieldError('region')}
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <label htmlFor="product_quantity" className="label">
-            {t('quantity_kg')}
-          </label>
-          <input
-            id="product_quantity"
-            name="quantity_kg"
-            type="number"
-            min="0.1"
-            step="0.1"
-            value={form.quantity_kg}
-            onChange={handleChange}
-            className={fieldClass(errors, 'quantity_kg')}
-            inputMode="decimal"
-            aria-invalid={Boolean(errors.quantity_kg)}
-            aria-describedby={
-              errors.quantity_kg ? 'quantity_kg-error' : undefined
-            }
-          />
-          {fieldError('quantity_kg')}
-        </div>
-        <div>
-          <label htmlFor="product_price_unit" className="label">
-            {t('pages.admin.price_unit')}
-          </label>
-          <select
-            id="product_price_unit"
-            name="price_unit_kg"
-            value={form.price_unit_kg}
-            onChange={handleChange}
-            className="input-field"
-          >
-            {MARKET_PRICE_UNITS.map((unit) => (
-              <option key={unit} value={unit}>
-                {t('prices.unit_kg', { unit })}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="product_price" className="label">
-            {t('forms.price_unit_price_rs')}
-          </label>
-          <input
-            id="product_price"
-            name="price_per_kg"
-            type="number"
-            min="0.01"
-            step="0.5"
-            value={form.price_per_kg}
-            onChange={handleChange}
-            className={fieldClass(errors, 'price_per_kg')}
-            inputMode="decimal"
-            placeholder={t('prices.price_for_unit', {
-              unit: form.price_unit_kg,
-            })}
-            aria-invalid={Boolean(errors.price_per_kg)}
-            aria-describedby={
-              errors.price_per_kg ? 'price_per_kg-error' : undefined
-            }
-          />
-          {fieldError('price_per_kg')}
-        </div>
+      <div>
+        <label htmlFor="product_quantity" className="label">
+          {t('quantity_kg')}
+        </label>
+        <input
+          id="product_quantity"
+          name="quantity_kg"
+          type="number"
+          min="0.1"
+          step="0.1"
+          value={form.quantity_kg}
+          onChange={handleChange}
+          className={fieldClass(errors, 'quantity_kg')}
+          inputMode="decimal"
+          aria-invalid={Boolean(errors.quantity_kg)}
+          aria-describedby={
+            errors.quantity_kg ? 'quantity_kg-error' : undefined
+          }
+        />
+        {fieldError('quantity_kg')}
       </div>
       <div>
         <label htmlFor="product_harvest_date" className="label">
@@ -369,35 +348,44 @@ export default function ProductForm({
           {t('forms.organic_harvest')}
         </span>
       </label>
-      <div>
-        <label htmlFor="product_images" className="label">
-          {t('common.images')}
-        </label>
-        <div className="rounded-xl border-2 border-dashed border-slate-300 p-6 text-center">
-          <Upload className="mx-auto mb-2 h-8 w-8 text-slate-400" />
-          <p className="text-sm font-semibold text-slate-500">
-            {t('forms.image_help')}
-          </p>
-          <input
-            id="product_images"
-            type="file"
-            multiple
-            accept={ALLOWED_IMAGE_TYPES.join(',')}
-            onChange={handleImages}
-            className="mt-3 text-sm"
-            aria-describedby={errors.images ? 'images-error' : 'images-help'}
-          />
-          <p id="images-help" className="mt-2 text-xs text-slate-400">
-            {images.length
-              ? t('common.selected_count', { count: images.length })
-              : t('forms.image_types')}
-          </p>
+      {showImageUpload && (
+        <div>
+          <label htmlFor="product_images" className="label">
+            {t('common.images')}
+          </label>
+          <div className="rounded-xl border-2 border-dashed border-slate-300 p-6 text-center">
+            <Upload className="mx-auto mb-2 h-8 w-8 text-slate-400" />
+            <p className="text-sm font-semibold text-slate-500">
+              {t('forms.image_help')}
+            </p>
+            <input
+              id="product_images"
+              type="file"
+              multiple
+              accept={ALLOWED_IMAGE_TYPES.join(',')}
+              onChange={handleImages}
+              className="mt-3 text-sm"
+              aria-describedby={errors.images ? 'images-error' : 'images-help'}
+            />
+            <p id="images-help" className="mt-2 text-xs text-slate-400">
+              {images.length
+                ? t('common.selected_count', { count: images.length })
+                : t('forms.image_types')}
+            </p>
+          </div>
+          {fieldError('images')}
         </div>
-        {fieldError('images')}
+      )}
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" loading={loading}>
+          {submitLabel || t('add_product')}
+        </Button>
+        {onCancel && (
+          <Button type="button" variant="secondary" onClick={onCancel}>
+            {t('cancel')}
+          </Button>
+        )}
       </div>
-      <Button type="submit" loading={loading}>
-        {t('add_product')}
-      </Button>
     </form>
   );
 }

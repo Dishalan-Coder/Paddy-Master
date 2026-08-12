@@ -15,7 +15,6 @@ from app.models.product import (
 from app.services.s3_service import resolve_file_url
 from app.utils.mongo import object_id_or_none, serialize_document
 
-DEFAULT_PRODUCT_PRICE_UNIT_KG = 72
 ALLOWED_SORT_FIELDS = {
     "created_at",
     "price_per_kg",
@@ -27,27 +26,31 @@ ALLOWED_SORT_FIELDS = {
 
 
 def resolve_product_pricing(product: dict) -> tuple[int, float, float]:
-    raw_unit = product.get("price_unit_kg")
-    try:
-        unit = int(raw_unit or DEFAULT_PRODUCT_PRICE_UNIT_KG)
-    except (TypeError, ValueError):
-        unit = DEFAULT_PRODUCT_PRICE_UNIT_KG
-    unit_was_saved = raw_unit is not None and unit in SUPPORTED_PRICE_UNITS_KG
-    if not unit_was_saved:
-        unit = DEFAULT_PRODUCT_PRICE_UNIT_KG
+    raw_unit_price_per_kg = product.get("unit_price_per_kg")
+    if raw_unit_price_per_kg is not None:
+        price_per_kg = float(raw_unit_price_per_kg or 0)
+        return 1, round(price_per_kg, 2), round(price_per_kg, 4)
 
     price = float(product.get("price_per_kg") or 0)
-    if not unit_was_saved:
-        price = price * unit
+    raw_unit = product.get("price_unit_kg")
+    try:
+        unit = int(raw_unit) if raw_unit is not None else 1
+    except (TypeError, ValueError):
+        unit = 1
 
-    return unit, round(price, 2), round(price / unit, 4) if unit else 0.0
+    if raw_unit is not None and unit in SUPPORTED_PRICE_UNITS_KG:
+        price_per_kg = price / unit
+    else:
+        price_per_kg = price
+
+    return 1, round(price_per_kg, 2), round(price_per_kg, 4)
 
 
 def _present_product(product: dict) -> dict:
     product = dict(product)
-    unit, unit_price, unit_price_per_kg = resolve_product_pricing(product)
-    product["price_unit_kg"] = unit
-    product["price_per_kg"] = unit_price
+    _unit, price_per_kg, unit_price_per_kg = resolve_product_pricing(product)
+    product.pop("price_unit_kg", None)
+    product["price_per_kg"] = price_per_kg
     product["unit_price_per_kg"] = unit_price_per_kg
     product["image_urls"] = [
         url
@@ -61,10 +64,10 @@ async def create_product(farmer_id, data: ProductCreate) -> dict:
     db = get_database_or_raise()
     now = datetime.now(timezone.utc)
     doc = data.model_dump(mode="json")
-    unit, unit_price, unit_price_per_kg = resolve_product_pricing(doc)
-    doc["price_unit_kg"] = unit
-    doc["price_per_kg"] = unit_price
-    doc["unit_price_per_kg"] = unit_price_per_kg
+    doc.pop("price_unit_kg", None)
+    price_per_kg = round(float(doc.pop("price_per_kg", None) or 0), 2)
+    doc["price_per_kg"] = price_per_kg
+    doc["unit_price_per_kg"] = round(price_per_kg, 4)
     doc.update(
         {
             "farmer_id": farmer_id,
@@ -210,19 +213,14 @@ async def update_product(
         product = await db.products.find_one({"_id": oid, "farmer_id": farmer_id})
         return serialize_document(_present_product(product)) if product else None
 
-    if "price_per_kg" in update_data or "price_unit_kg" in update_data:
+    update_data.pop("price_unit_kg", None)
+    if "price_per_kg" in update_data:
         existing = await db.products.find_one({"_id": oid, "farmer_id": farmer_id})
         if not existing:
             return None
-        pricing_doc = {**existing, **update_data}
-        if "price_per_kg" in update_data and "price_unit_kg" not in update_data:
-            pricing_doc["price_unit_kg"] = (
-                existing.get("price_unit_kg") or DEFAULT_PRODUCT_PRICE_UNIT_KG
-            )
-        unit, unit_price, unit_price_per_kg = resolve_product_pricing(pricing_doc)
-        update_data["price_unit_kg"] = unit
-        update_data["price_per_kg"] = unit_price
-        update_data["unit_price_per_kg"] = unit_price_per_kg
+        price_per_kg = round(float(update_data["price_per_kg"] or 0), 2)
+        update_data["price_per_kg"] = price_per_kg
+        update_data["unit_price_per_kg"] = round(price_per_kg, 4)
 
     update_data["updated_at"] = datetime.now(timezone.utc)
     result = await db.products.find_one_and_update(

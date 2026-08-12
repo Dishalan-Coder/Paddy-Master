@@ -5,6 +5,7 @@ import {
   ArrowRight,
   CalendarDays,
   CircleDollarSign,
+  ListChecks,
   Package,
   ShoppingCart,
   Sprout,
@@ -88,6 +89,13 @@ export default function FarmerDashboardPage() {
               className="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-black text-white"
             >
               {t('dashboard_pages.list_harvest')}
+            </Link>
+            <Link
+              to="/products/manage"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-black text-white"
+            >
+              <ListChecks className="h-4 w-4" />
+              {t('dashboard_pages.manage_marketplace')}
             </Link>
           </div>
         </div>

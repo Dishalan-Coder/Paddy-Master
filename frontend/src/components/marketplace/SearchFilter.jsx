@@ -11,19 +11,6 @@ export default function SearchFilter({
 }) {
   const { t } = useTranslation();
   const set = (key, value) => onChange({ ...filters, [key]: value });
-  const setSort = (value) => {
-    if (value === 'price_asc')
-      onChange({ ...filters, sort_by: 'price_per_kg', sort_order: 1 });
-    else if (value === 'price_desc')
-      onChange({ ...filters, sort_by: 'price_per_kg', sort_order: -1 });
-    else onChange({ ...filters, sort_by: 'created_at', sort_order: -1 });
-  };
-  const sortValue =
-    filters.sort_by === 'price_per_kg'
-      ? filters.sort_order === 1
-        ? 'price_asc'
-        : 'price_desc'
-      : 'newest';
 
   return (
     <div className="space-y-4">
@@ -64,15 +51,6 @@ export default function SearchFilter({
               {formatDistrict(district)}
             </option>
           ))}
-        </select>
-        <select
-          value={sortValue}
-          onChange={(event) => setSort(event.target.value)}
-          className="input-field py-2 text-sm w-auto"
-        >
-          <option value="newest">{t('common.newest')}</option>
-          <option value="price_asc">{t('common.price_low_high')}</option>
-          <option value="price_desc">{t('common.price_high_low')}</option>
         </select>
         <label className="flex items-center gap-2 text-sm bg-white border rounded-lg px-3">
           <input

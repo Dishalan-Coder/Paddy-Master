@@ -36,6 +36,7 @@ const ProductDetailsPage = lazyWithRetry(() =>
   import('../pages/ProductDetailsPage'),
 );
 const AddProductPage = lazyWithRetry(() => import('../pages/AddProductPage'));
+const MyProductsPage = lazyWithRetry(() => import('../pages/MyProductsPage'));
 const OrdersPage = lazyWithRetry(() => import('../pages/OrdersPage'));
 const BillingPage = lazyWithRetry(() => import('../pages/BillingPage'));
 const ProfilePage = lazyWithRetry(() => import('../pages/ProfilePage'));
@@ -152,6 +153,10 @@ export default function AppRoutes() {
           <Route
             path="/products/new"
             element={farmerOnly(<AddProductPage />, 'subscription')}
+          />
+          <Route
+            path="/products/manage"
+            element={farmerOnly(<MyProductsPage />, 'subscription')}
           />
           <Route
             path="/products/:id"
